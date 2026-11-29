@@ -219,18 +219,18 @@ Start with [AGENTS.md](AGENTS.md).
 
 <!-- docs-badges:start -->
 ## SonarCloud status
-[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=gigabit-clowns_core-metadata&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=gigabit-clowns_core-metadata)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=gigabit-clowns_cryobabel&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=gigabit-clowns_cryobabel)
 
 ### Ratings
-[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=gigabit-clowns_core-metadata&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=gigabit-clowns_core-metadata)
-[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=gigabit-clowns_core-metadata&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=gigabit-clowns_core-metadata)
-[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=gigabit-clowns_core-metadata&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=gigabit-clowns_core-metadata)
-[![Technical Debt](https://sonarcloud.io/api/project_badges/measure?project=gigabit-clowns_core-metadata&metric=sqale_index)](https://sonarcloud.io/summary/new_code?id=gigabit-clowns_core-metadata)
+[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=gigabit-clowns_cryobabel&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=gigabit-clowns_cryobabel)
+[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=gigabit-clowns_cryobabel&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=gigabit-clowns_cryobabel)
+[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=gigabit-clowns_cryobabel&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=gigabit-clowns_cryobabel)
+[![Technical Debt](https://sonarcloud.io/api/project_badges/measure?project=gigabit-clowns_cryobabel&metric=sqale_index)](https://sonarcloud.io/summary/new_code?id=gigabit-clowns_cryobabel)
 
 ### Specific metrics
-[![Bugs](https://sonarcloud.io/api/project_badges/measure?project=gigabit-clowns_core-metadata&metric=bugs)](https://sonarcloud.io/summary/new_code?id=gigabit-clowns_core-metadata)
-[![Code Smells](https://sonarcloud.io/api/project_badges/measure?project=gigabit-clowns_core-metadata&metric=code_smells)](https://sonarcloud.io/summary/new_code?id=gigabit-clowns_core-metadata)
-[![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=gigabit-clowns_core-metadata&metric=vulnerabilities)](https://sonarcloud.io/summary/new_code?id=gigabit-clowns_core-metadata)
-[![Duplicated Lines (%)](https://sonarcloud.io/api/project_badges/measure?project=gigabit-clowns_core-metadata&metric=duplicated_lines_density)](https://sonarcloud.io/summary/new_code?id=gigabit-clowns_core-metadata)
-[![Lines of Code](https://sonarcloud.io/api/project_badges/measure?project=gigabit-clowns_core-metadata&metric=ncloc)](https://sonarcloud.io/summary/new_code?id=gigabit-clowns_core-metadata)
+[![Bugs](https://sonarcloud.io/api/project_badges/measure?project=gigabit-clowns_cryobabel&metric=bugs)](https://sonarcloud.io/summary/new_code?id=gigabit-clowns_cryobabel)
+[![Code Smells](https://sonarcloud.io/api/project_badges/measure?project=gigabit-clowns_cryobabel&metric=code_smells)](https://sonarcloud.io/summary/new_code?id=gigabit-clowns_cryobabel)
+[![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=gigabit-clowns_cryobabel&metric=vulnerabilities)](https://sonarcloud.io/summary/new_code?id=gigabit-clowns_cryobabel)
+[![Duplicated Lines (%)](https://sonarcloud.io/api/project_badges/measure?project=gigabit-clowns_cryobabel&metric=duplicated_lines_density)](https://sonarcloud.io/summary/new_code?id=gigabit-clowns_cryobabel)
+[![Lines of Code](https://sonarcloud.io/api/project_badges/measure?project=gigabit-clowns_cryobabel&metric=ncloc)](https://sonarcloud.io/summary/new_code?id=gigabit-clowns_cryobabel)
 <!-- docs-badges:end -->
