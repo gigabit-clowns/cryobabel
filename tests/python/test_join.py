@@ -5,10 +5,10 @@ import pandas as pd
 import pyarrow as pa
 import pytest
 
-import rexlib_metadata as rxm
-from rexlib_metadata.canonical import SCHEMA
-from rexlib_metadata.join import joined
-from rexlib_metadata.schema import (
+import cryobabel as cb
+from cryobabel.canonical import SCHEMA
+from cryobabel.join import joined
+from cryobabel.schema import (
 	ColumnDescriptor,
 	Relation,
 	Schema,
@@ -72,7 +72,7 @@ def test_the_canonical_particles_and_micrographs_point_at_their_optics():
 
 
 def test_a_joined_view_carries_the_optics_on_every_particle():
-	result = rxm.read(str(STAR / "relion3.1_subtomo.star"))
+	result = cb.read(str(STAR / "relion3.1_subtomo.star"))
 
 	flat = result.joined("particles").to_pandas()
 	particles = result["particles"].to_pandas()
@@ -86,7 +86,7 @@ def test_a_joined_view_carries_the_optics_on_every_particle():
 
 
 def test_particles_naming_no_optics_group_join_nothing():
-	result = rxm.read(str(STAR / "rln3.1_data_style.star"))
+	result = cb.read(str(STAR / "rln3.1_data_style.star"))
 
 	pd.testing.assert_frame_equal(
 		result.joined("particles").to_pandas(),
@@ -96,9 +96,9 @@ def test_particles_naming_no_optics_group_join_nothing():
 
 def test_naming_columns_of_both_tables_joins_them():
 	path = str(STAR / "relion3.1_subtomo.star")
-	whole = rxm.read(path).joined("particles").to_pandas()
+	whole = cb.read(path).joined("particles").to_pandas()
 
-	result = rxm.read(path, columns=["coord_x", "pixel_size"])
+	result = cb.read(path, columns=["coord_x", "pixel_size"])
 	flat = result.joined("particles").to_pandas()
 
 	assert list(flat.columns) == ["coord_x", "pixel_size"]
@@ -106,7 +106,7 @@ def test_naming_columns_of_both_tables_joins_them():
 
 
 def test_a_joined_view_reads_in_chunks_as_it_reads_whole():
-	view = rxm.read(str(STAR / "relion3.1_subtomo.star")).joined("particles")
+	view = cb.read(str(STAR / "relion3.1_subtomo.star")).joined("particles")
 
 	chunks = [chunk.to_pandas() for chunk in view.chunks(20)]
 
@@ -119,9 +119,9 @@ def test_a_joined_view_reads_in_chunks_as_it_reads_whole():
 def test_a_format_with_no_optics_table_gets_them_in_each_row(tmp_path):
 	out = tmp_path / "out.xmd"
 
-	source = rxm.read(str(STAR / "relion3.1_subtomo.star"))
+	source = cb.read(str(STAR / "relion3.1_subtomo.star"))
 	source.write(str(out))
-	again = rxm.read(str(out))
+	again = cb.read(str(out))
 
 	assert again.raw.names == ("particles",)
 	reference = ["image_path", "image_index"]
@@ -134,13 +134,13 @@ def test_a_format_with_no_optics_table_gets_them_in_each_row(tmp_path):
 def test_a_format_with_an_optics_table_keeps_it_apart(tmp_path):
 	out = tmp_path / "out.star"
 
-	rxm.read(str(STAR / "relion3.1_subtomo.star")).write(str(out))
+	cb.read(str(STAR / "relion3.1_subtomo.star")).write(str(out))
 
-	assert rxm.read(str(out)).raw.names == ("optics", "particles")
+	assert cb.read(str(out)).raw.names == ("optics", "particles")
 
 
 def test_updates_a_folded_table_cannot_write_are_refused(tmp_path):
-	view = rxm.read(str(STAR / "relion3.1_subtomo.star"))["optics"]
+	view = cb.read(str(STAR / "relion3.1_subtomo.star"))["optics"]
 	optics = view.to_pandas()
 	optics["voltage"] = 200.0
 	out = tmp_path / "out.xmd"
@@ -152,7 +152,7 @@ def test_updates_a_folded_table_cannot_write_are_refused(tmp_path):
 
 
 def test_rows_of_a_table_the_destination_folds_are_refused(tmp_path):
-	view = rxm.read(str(STAR / "relion3.1_subtomo.star"))["optics"]
+	view = cb.read(str(STAR / "relion3.1_subtomo.star"))["optics"]
 	out = str(tmp_path / "out.xmd")
 	edited = view.take([0])
 

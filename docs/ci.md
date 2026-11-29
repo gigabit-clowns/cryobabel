@@ -61,7 +61,7 @@ lock file and the free resolution of `pip install . --group test`.
 CodSpeed runs `pytest benchmarks --codspeed` over 100 000 generated rows
 under CPU simulation, which leaves out system calls: I/O-heavy benchmarks
 are understated, and `scripts/compare.py` is what measures wall time.
-`REXLIB_BENCH_ROWS` changes the size locally. The tools install from pinned
+`CRYOBABEL_BENCH_ROWS` changes the size locally. The tools install from pinned
 wheels and the package from a wheel maturin builds, with `--no-deps`.
 
 `python -m scripts.compare` reads and writes ten million rows here and in
@@ -74,4 +74,4 @@ The sdist is built first and every wheel from it, so the sdist is proven to
 build. Wheels are abi3 from 3.10, tested by cibuildwheel on 3.10–3.14. A
 push to `main` replaces the `development` prerelease. Publishing to PyPI,
 by trusted publishing, waits on the package name
-([#40](https://github.com/gigabit-clowns/rexlib-metadata/issues/40)).
+([#40](https://github.com/gigabit-clowns/cryobabel/issues/40)).

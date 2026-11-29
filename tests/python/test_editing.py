@@ -4,19 +4,19 @@ import pandas as pd
 import polars as pl
 import pytest
 
-import rexlib_metadata as rxm
+import cryobabel as cb
 
 from .support import SUBTOMO, assert_same
 
 
 def _particles():
-	return rxm.read(str(SUBTOMO))["particles"]
+	return cb.read(str(SUBTOMO))["particles"]
 
 
 def _written(tmp_path, view, suffix=".star"):
 	out = tmp_path / f"out{suffix}"
 	view.write(str(out))
-	return rxm.read(str(out))
+	return cb.read(str(out))
 
 
 def test_rows_by_position_keep_those_rows_in_that_order(tmp_path):
@@ -48,7 +48,7 @@ def test_a_mask_keeps_the_rows_it_marks(tmp_path):
 
 
 def test_the_columns_no_convention_writes_follow_the_rows(tmp_path):
-	raw = rxm.read(str(SUBTOMO)).raw["particles"].to_pandas()
+	raw = cb.read(str(SUBTOMO)).raw["particles"].to_pandas()
 
 	again = _written(tmp_path, _particles().take([3, 1])).raw
 
@@ -58,7 +58,7 @@ def test_the_columns_no_convention_writes_follow_the_rows(tmp_path):
 
 
 def test_the_other_tables_are_written_whole(tmp_path):
-	source = rxm.read(str(SUBTOMO))["optics"].to_pandas()
+	source = cb.read(str(SUBTOMO))["optics"].to_pandas()
 
 	again = _written(tmp_path, _particles().take([0]))
 
@@ -166,7 +166,7 @@ def test_a_view_is_edited_once_rows_first(edit):
 
 
 def test_rows_of_a_result_of_several_tables_ask_which(tmp_path):
-	view = rxm.read(str(SUBTOMO)).take([0])
+	view = cb.read(str(SUBTOMO)).take([0])
 	out = str(tmp_path / "out.star")
 
 	with pytest.raises(ValueError, match="name the one you mean"):
@@ -174,7 +174,7 @@ def test_rows_of_a_result_of_several_tables_ask_which(tmp_path):
 
 
 def test_no_rows_write_the_table_empty(tmp_path):
-	source = rxm.read(str(SUBTOMO))["optics"].to_pandas()
+	source = cb.read(str(SUBTOMO))["optics"].to_pandas()
 
 	again = _written(tmp_path, _particles().take([]))
 
@@ -211,7 +211,7 @@ def test_an_edited_view_reads_as_it_writes(tmp_path, edit):
 
 
 def test_an_updated_joined_view_may_not_change_what_it_points_at():
-	view = rxm.read(str(SUBTOMO)).joined("particles")
+	view = cb.read(str(SUBTOMO)).joined("particles")
 	frame = view.to_pandas()
 	frame["voltage"] = 100.0
 	edited = view.updated(frame)

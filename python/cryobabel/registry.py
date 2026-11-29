@@ -7,18 +7,18 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from rexlib_metadata.canonical import SCHEMA
-from rexlib_metadata.convention import as_bundles
-from rexlib_metadata.result import RawResult, ReadResult
-from rexlib_metadata.writing import canonical_frame, replaced, written_frames
+from cryobabel.canonical import SCHEMA
+from cryobabel.convention import as_bundles
+from cryobabel.result import RawResult, ReadResult
+from cryobabel.writing import canonical_frame, replaced, written_frames
 
 if TYPE_CHECKING:
 	from collections.abc import Iterable, Mapping
 
-	from rexlib_metadata._arrow import Frame
-	from rexlib_metadata.abc import Reader, Writer
-	from rexlib_metadata.convention import ConventionBundle
-	from rexlib_metadata.schema import Schema
+	from cryobabel._arrow import Frame
+	from cryobabel.abc import Reader, Writer
+	from cryobabel.convention import ConventionBundle
+	from cryobabel.schema import Schema
 
 
 class MetadataRegistry:

@@ -2,7 +2,7 @@
 
 import pytest
 
-from rexlib_metadata.convention import (
+from cryobabel.convention import (
 	ConventionBundle,
 	RawSchema,
 	ReadConvention,

@@ -3,13 +3,13 @@
 import pyarrow as pa
 import pytest
 
-from rexlib_metadata.convention import (
+from cryobabel.convention import (
 	ConventionBundle,
 	RawTable,
 	ReadConvention,
 )
-from rexlib_metadata.engine import read_canonical
-from rexlib_metadata.schema import ColumnDescriptor, Schema, TableSchema
+from cryobabel.engine import read_canonical
+from cryobabel.schema import ColumnDescriptor, Schema, TableSchema
 
 PARTICLES = TableSchema(
 	"particles",

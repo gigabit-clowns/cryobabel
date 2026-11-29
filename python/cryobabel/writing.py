@@ -12,17 +12,17 @@ from typing import TYPE_CHECKING
 
 import pyarrow as pa
 
-from rexlib_metadata._arrow import as_arrow_table
-from rexlib_metadata.convention import RawTable
-from rexlib_metadata.engine import write_canonical
-from rexlib_metadata.join import joined_all
+from cryobabel._arrow import as_arrow_table
+from cryobabel.convention import RawTable
+from cryobabel.engine import write_canonical
+from cryobabel.join import joined_all
 
 if TYPE_CHECKING:
 	from collections.abc import Callable, Mapping, Sequence
 
-	from rexlib_metadata._arrow import Frame
-	from rexlib_metadata.convention import ConventionBundle
-	from rexlib_metadata.schema import Relation, Schema, TableSchema
+	from cryobabel._arrow import Frame
+	from cryobabel.convention import ConventionBundle
+	from cryobabel.schema import Relation, Schema, TableSchema
 
 
 def folds(

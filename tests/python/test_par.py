@@ -3,7 +3,7 @@
 import pyarrow as pa
 import pytest
 
-from rexlib_metadata.formats.par import ParReader
+from cryobabel.formats.par import ParReader
 
 from .support import PAR, STAR
 

@@ -7,19 +7,19 @@ import pyarrow as pa
 import pyarrow.compute as pc
 import pytest
 
-import rexlib_metadata as rxm
-from rexlib_metadata import pose
-from rexlib_metadata.abc import Reader, Writer
-from rexlib_metadata.canonical import OPTICS, PARTICLES, SCHEMA
-from rexlib_metadata.convention import (
+import cryobabel as cb
+from cryobabel import pose
+from cryobabel.abc import Reader, Writer
+from cryobabel.canonical import OPTICS, PARTICLES, SCHEMA
+from cryobabel.convention import (
 	ConventionBundle,
 	RawTable,
 	ReadConvention,
 )
-from rexlib_metadata.conventions.relion import relion4_bundle
-from rexlib_metadata.formats.star import StarReader, StarWriter
-from rexlib_metadata.registry import MetadataRegistry
-from rexlib_metadata.schema import ColumnDescriptor, Schema, TableSchema
+from cryobabel.conventions.relion import relion4_bundle
+from cryobabel.formats.star import StarReader, StarWriter
+from cryobabel.registry import MetadataRegistry
+from cryobabel.schema import ColumnDescriptor, Schema, TableSchema
 
 from .support import STAR, SUBTOMO, mylab
 
@@ -125,7 +125,7 @@ def _lab_schema():
 
 
 def test_a_registry_of_your_own_reads_into_a_schema_of_your_own():
-	registry = rxm.new_registry(_lab_schema())
+	registry = cb.new_registry(_lab_schema())
 	lab = ConventionBundle("lab", read={"particles": [_ClassNumber()]})
 	registry.register_bundle(".star", lab)
 
@@ -133,11 +133,11 @@ def test_a_registry_of_your_own_reads_into_a_schema_of_your_own():
 
 	assert "class_number" in df.columns
 	assert "coord_x" in df.columns
-	assert "class_number" not in rxm.read(str(SUBTOMO))["particles"].to_pandas()
+	assert "class_number" not in cb.read(str(SUBTOMO))["particles"].to_pandas()
 
 
 def test_results_hand_back_arrow_too():
-	result = rxm.read(str(SUBTOMO))["particles"]
+	result = cb.read(str(SUBTOMO))["particles"]
 
 	arrow = result.to_arrow()
 	frame = pa.Table.from_pandas(result.to_pandas(), preserve_index=False)
@@ -177,12 +177,12 @@ def _unregistered(tmp_path):
 
 
 def _star_read(path):
-	return rxm.read(path, reader=StarReader(), bundle=relion4_bundle())
+	return cb.read(path, reader=StarReader(), bundle=relion4_bundle())
 
 
 def test_an_unregistered_extension_reads_through_what_is_named(tmp_path):
 	named = _star_read(_unregistered(tmp_path))
-	registered = rxm.read(str(STAR / "one_loop.star"))
+	registered = cb.read(str(STAR / "one_loop.star"))
 
 	pd.testing.assert_frame_equal(
 		named["particles"].to_pandas(), registered["particles"].to_pandas()
@@ -190,7 +190,7 @@ def test_an_unregistered_extension_reads_through_what_is_named(tmp_path):
 
 
 def test_a_named_reader_without_conventions_fills_nothing(tmp_path):
-	result = rxm.read(_unregistered(tmp_path), reader=StarReader())
+	result = cb.read(_unregistered(tmp_path), reader=StarReader())
 	particles = result["particles"]
 
 	assert result.names == ()
@@ -202,7 +202,7 @@ def test_a_named_reader_without_conventions_fills_nothing(tmp_path):
 def test_a_named_writer_writes_the_raw_tables(tmp_path):
 	recorder = _Recorder()
 
-	rxm.read(str(STAR / "one_loop.star")).raw.write(
+	cb.read(str(STAR / "one_loop.star")).raw.write(
 		str(tmp_path / "out.csv"), writer=recorder
 	)
 
@@ -218,7 +218,7 @@ def test_a_named_writer_writes_the_canonical_tables(tmp_path):
 
 	pd.testing.assert_frame_equal(
 		_star_read(out)["particles"].to_pandas(),
-		rxm.read(str(STAR / "one_loop.star"))["particles"].to_pandas(),
+		cb.read(str(STAR / "one_loop.star"))["particles"].to_pandas(),
 	)
 
 
@@ -227,13 +227,13 @@ def test_a_write_reads_the_source_again_through_the_named_reader(tmp_path):
 
 	_star_read(_unregistered(tmp_path)).write(str(out))
 
-	assert rxm.read(str(out)).names == ("particles",)
+	assert cb.read(str(out)).names == ("particles",)
 
 
 def test_a_bundle_of_your_own_goes_in_front_of_relions():
-	plain = rxm.read(str(SUBTOMO))["particles"].to_pandas()
+	plain = cb.read(str(SUBTOMO))["particles"].to_pandas()
 
-	layered = rxm.read(str(SUBTOMO), bundle=[mylab(), relion4_bundle()])
+	layered = cb.read(str(SUBTOMO), bundle=[mylab(), relion4_bundle()])
 	df = layered["particles"].to_pandas()
 
 	a, origin = pose.relion(df["transform"])

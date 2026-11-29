@@ -18,13 +18,13 @@
 <text x="636.0" y="320.0" fill="#898781" font-size="12" font-weight="400" text-anchor="middle" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">60</text>
 <line x1="690.0" y1="86" x2="690.0" y2="302.0" stroke="#2c2c2a" stroke-width="1"/>
 <text x="690.0" y="320.0" fill="#898781" font-size="12" font-weight="400" text-anchor="middle" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">70</text>
-<text x="300.0" y="108.5" fill="#f0efec" font-size="14" font-weight="600" text-anchor="end" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">rexlib-metadata, raw (all text)</text>
+<text x="300.0" y="108.5" fill="#f0efec" font-size="14" font-weight="600" text-anchor="end" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">cryobabel, raw (all text)</text>
 <path d="M312.0,92.0 H365.5 Q369.5,92.0 369.5,96.0 V112.0 Q369.5,116.0 365.5,116.0 H312.0 Z" fill="#3987e5"/>
 <text x="377.5" y="108.5" fill="#c3c2b7" font-size="13" font-weight="400" text-anchor="start" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">10.66 s</text>
-<text x="300.0" y="152.5" fill="#f0efec" font-size="14" font-weight="600" text-anchor="end" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">rexlib-metadata, canonical</text>
+<text x="300.0" y="152.5" fill="#f0efec" font-size="14" font-weight="600" text-anchor="end" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">cryobabel, canonical</text>
 <path d="M312.0,136.0 H409.8 Q413.8,136.0 413.8,140.0 V156.0 Q413.8,160.0 409.8,160.0 H312.0 Z" fill="#3987e5"/>
 <text x="421.8" y="152.5" fill="#c3c2b7" font-size="13" font-weight="400" text-anchor="start" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">18.86 s</text>
-<text x="300.0" y="196.5" fill="#f0efec" font-size="14" font-weight="600" text-anchor="end" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">rexlib-metadata, chunks of 100k</text>
+<text x="300.0" y="196.5" fill="#f0efec" font-size="14" font-weight="600" text-anchor="end" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">cryobabel, chunks of 100k</text>
 <path d="M312.0,180.0 H413.9 Q417.9,180.0 417.9,184.0 V200.0 Q417.9,204.0 413.9,204.0 H312.0 Z" fill="#3987e5"/>
 <text x="425.9" y="196.5" fill="#c3c2b7" font-size="13" font-weight="400" text-anchor="start" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">19.62 s</text>
 <text x="300.0" y="240.5" fill="#f0efec" font-size="14" font-weight="400" text-anchor="end" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">starfile-rs</text>

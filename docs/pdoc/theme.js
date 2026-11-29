@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 (() => {
-    const key = "rexlib-metadata-theme";
+    const key = "cryobabel-theme";
     const system = matchMedia("(prefers-color-scheme: dark)");
     const stored = () => {
         try {

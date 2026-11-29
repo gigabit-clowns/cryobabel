@@ -20,14 +20,14 @@ from typing import TYPE_CHECKING
 import pyarrow as pa
 import pyarrow.compute as pc
 
-from rexlib_metadata import pose
-from rexlib_metadata.convention import ConventionBundle, ReadConvention
+from cryobabel import pose
+from cryobabel.convention import ConventionBundle, ReadConvention
 
 if TYPE_CHECKING:
 	import numpy as np
 
-	from rexlib_metadata.convention import ArrowColumn, RawSchema
-	from rexlib_metadata.pose import Matrix
+	from cryobabel.convention import ArrowColumn, RawSchema
+	from cryobabel.pose import Matrix
 
 _AXES = 3
 

@@ -10,9 +10,9 @@ from typing import TYPE_CHECKING
 
 import pyarrow as pa
 
-from rexlib_metadata._arrow import as_arrow_table
-from rexlib_metadata.convention import RawTable
-from rexlib_metadata.editing import (
+from cryobabel._arrow import as_arrow_table
+from cryobabel.convention import RawTable
+from cryobabel.editing import (
 	Edit,
 	Mask,
 	Positions,
@@ -22,7 +22,7 @@ from rexlib_metadata.editing import (
 	shown,
 	streamed,
 )
-from rexlib_metadata.engine import (
+from cryobabel.engine import (
 	in_context,
 	owned,
 	produced_tables,
@@ -31,9 +31,9 @@ from rexlib_metadata.engine import (
 	write_canonical,
 	written_from,
 )
-from rexlib_metadata.join import joined_all
-from rexlib_metadata.reading import block_chunks, narrowed
-from rexlib_metadata.writing import folded, folds, replaced, typed
+from cryobabel.join import joined_all
+from cryobabel.reading import block_chunks, narrowed
+from cryobabel.writing import folded, folds, replaced, typed
 
 if TYPE_CHECKING:
 	from collections.abc import Iterable, Iterator
@@ -41,16 +41,16 @@ if TYPE_CHECKING:
 	import pandas as pd
 	import polars as pl
 
-	from rexlib_metadata.abc import Writer
-	from rexlib_metadata.convention import (
+	from cryobabel.abc import Writer
+	from cryobabel.convention import (
 		ArrowColumn,
 		ConventionBundle,
 		RawSchema,
 		ReadConvention,
 	)
-	from rexlib_metadata.reading import Reading
-	from rexlib_metadata.registry import MetadataRegistry
-	from rexlib_metadata.schema import Relation, TableSchema
+	from cryobabel.reading import Reading
+	from cryobabel.registry import MetadataRegistry
+	from cryobabel.schema import Relation, TableSchema
 
 	Updates = pa.Table | pd.DataFrame | pl.DataFrame
 

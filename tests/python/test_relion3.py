@@ -5,9 +5,9 @@ import pandas as pd
 import pyarrow as pa
 import pytest
 
-import rexlib_metadata as rxm
-from rexlib_metadata import pose
-from rexlib_metadata.formats.star import StarReader
+import cryobabel as cb
+from cryobabel import pose
+from cryobabel.formats.star import StarReader
 
 from .support import MICROGRAPHS, POLISHED, assert_same
 
@@ -18,7 +18,7 @@ def _pixel_size(raw):
 
 
 def test_a_relion30_file_reads_its_optics_from_its_particles():
-	result = rxm.read(str(POLISHED))
+	result = cb.read(str(POLISHED))
 	raw = result.raw.to_pandas()
 
 	optics = result["optics"].to_pandas()
@@ -31,7 +31,7 @@ def test_a_relion30_file_reads_its_optics_from_its_particles():
 
 
 def test_a_relion30_offset_in_pixels_comes_back_in_angstrom():
-	result = rxm.read(str(POLISHED))
+	result = cb.read(str(POLISHED))
 	raw = result.raw.to_pandas()
 
 	df = result["particles"].to_pandas()
@@ -42,13 +42,13 @@ def test_a_relion30_offset_in_pixels_comes_back_in_angstrom():
 
 
 def test_relion30_micrographs_are_one_optics_row():
-	optics = rxm.read(str(MICROGRAPHS))["optics"].to_pandas()
+	optics = cb.read(str(MICROGRAPHS))["optics"].to_pandas()
 
 	assert len(optics) == 1
 
 
 def test_relion30_micrographs_are_a_micrographs_table():
-	result = rxm.read(str(MICROGRAPHS))
+	result = cb.read(str(MICROGRAPHS))
 	raw = result.raw.to_pandas()
 
 	micrographs = result["micrographs"].to_pandas()
@@ -64,15 +64,15 @@ def test_relion30_micrographs_are_a_micrographs_table():
 
 
 def test_a_particles_file_fills_no_micrographs_table():
-	assert "micrographs" not in rxm.read(str(POLISHED)).names
+	assert "micrographs" not in cb.read(str(POLISHED)).names
 
 
 def test_relion30_micrographs_write_back_as_relion4(tmp_path):
-	source = rxm.read(str(MICROGRAPHS))
+	source = cb.read(str(MICROGRAPHS))
 	out = str(tmp_path / "out.star")
 
 	source.write(out)
-	again = rxm.read(out)
+	again = cb.read(out)
 
 	assert again.raw.names == ("optics", "micrographs")
 	written = again.raw["micrographs"].to_arrow().column_names
@@ -84,12 +84,12 @@ def test_relion30_micrographs_write_back_as_relion4(tmp_path):
 
 
 def test_a_relion30_file_writes_back_as_relion4(tmp_path):
-	source = rxm.read(str(POLISHED))
+	source = cb.read(str(POLISHED))
 	out = str(tmp_path / "out.star")
 
 	source.write(out)
 
-	again = rxm.read(out)
+	again = cb.read(out)
 	columns = set(again.raw["particles"].to_pandas().columns)
 	assert again.raw.names == ("optics", "particles")
 	assert {"_rlnOriginXAngst", "_rlnOpticsGroup", "_rlnClassNumber"} <= columns
@@ -107,7 +107,7 @@ def test_a_relion30_file_writes_back_as_relion4(tmp_path):
 	],
 )
 def test_a_relion30_file_reads_in_chunks_as_it_reads_whole(view):
-	table = view(rxm.read(str(POLISHED)))
+	table = view(cb.read(str(POLISHED)))
 
 	chunks = [chunk.to_arrow() for chunk in table.chunks(2)]
 
@@ -122,7 +122,7 @@ def test_a_relion30_file_reads_in_chunks_as_it_reads_whole(view):
 	],
 )
 def test_relion30_micrographs_read_in_chunks_as_they_read_whole(name):
-	table = rxm.read(str(MICROGRAPHS))[name]
+	table = cb.read(str(MICROGRAPHS))[name]
 
 	chunks = [chunk.to_arrow() for chunk in table.chunks(2)]
 
@@ -139,7 +139,7 @@ def test_a_setting_first_held_in_a_later_chunk_keeps_its_number(tmp_path):
 			"4@a.mrcs 100 2.7 0.1 10000 5",
 		],
 	)
-	result = rxm.read(path)
+	result = cb.read(path)
 
 	groups = [
 		chunk.to_pandas()["optics_group"].tolist()
@@ -162,7 +162,7 @@ class _Recording(StarReader):
 
 def test_the_groups_are_gathered_from_their_columns_alone():
 	reader = _Recording()
-	registry = rxm.new_registry()
+	registry = cb.new_registry()
 	result = registry.read(str(POLISHED), reader=reader)
 
 	list(result["particles"].chunks(5))
@@ -196,7 +196,7 @@ def test_each_distinct_setting_is_a_group_numbered_as_first_held(tmp_path):
 			"3@a.mrcs 200 2.7 0.1 10000 5",
 		],
 	)
-	result = rxm.read(path)
+	result = cb.read(path)
 
 	particles = result["particles"].to_pandas()
 	optics = result["optics"].to_pandas()
@@ -225,14 +225,14 @@ def _relion30(tmp_path, detector, origin):
 
 
 def test_an_origin_in_pixels_with_no_detector_is_refused(tmp_path):
-	view = rxm.read(_relion30(tmp_path, detector=None, origin="2"))
+	view = cb.read(_relion30(tmp_path, detector=None, origin="2"))
 
 	with pytest.raises(ValueError, match="_rlnDetectorPixelSize"):
 		view["particles"].to_arrow()
 
 
 def test_an_origin_with_no_finite_pixel_size_is_refused(tmp_path):
-	view = rxm.read(_relion30(tmp_path, detector='""', origin="2"))
+	view = cb.read(_relion30(tmp_path, detector='""', origin="2"))
 
 	with pytest.raises(ValueError, match=r"_rlnOriginX is 2\.0 px in row 0"):
 		view["particles"].to_arrow()
@@ -241,7 +241,7 @@ def test_an_origin_with_no_finite_pixel_size_is_refused(tmp_path):
 def test_a_zero_origin_needs_no_pixel_size(tmp_path):
 	path = _relion30(tmp_path, detector='""', origin="0")
 
-	df = rxm.read(path)["particles"].to_pandas()
+	df = cb.read(path)["particles"].to_pandas()
 
 	assert pose.matrices(df["transform"])[0, :, 3].tolist() == [0, 0, 0]
 
@@ -254,13 +254,13 @@ def test_a_setting_written_two_ways_is_one_group(tmp_path):
 		"1@a.mrcs 300 2.7 0.1 10000 5\n2@a.mrcs 300.0 2.70 0.10 10000 5.0\n"
 	)
 
-	groups = rxm.read(str(path))["particles"].to_pandas()["optics_group"]
+	groups = cb.read(str(path))["particles"].to_pandas()["optics_group"]
 
 	assert groups.tolist() == [1, 1]
 
 
 def test_relion30_micrographs_keep_their_defocus_angle():
-	result = rxm.read(str(MICROGRAPHS))
+	result = cb.read(str(MICROGRAPHS))
 	raw = result.raw.to_pandas()
 
 	micrographs = result["micrographs"].to_pandas()
@@ -271,7 +271,7 @@ def test_relion30_micrographs_keep_their_defocus_angle():
 
 
 def test_joined_micrographs_carry_their_optics_on_each_row():
-	result = rxm.read(str(MICROGRAPHS))
+	result = cb.read(str(MICROGRAPHS))
 	micrographs = result["micrographs"].to_pandas()
 	(optics,) = result["optics"].to_pandas().to_dict("records")
 
@@ -292,7 +292,7 @@ def test_joined_micrographs_carry_their_optics_on_each_row():
 	],
 )
 def test_a_particle_carries_its_ctf(canonical, raw):
-	result = rxm.read(str(POLISHED))
+	result = cb.read(str(POLISHED))
 	file = result.raw.to_pandas()
 
 	particles = result["particles"].to_pandas()
@@ -304,14 +304,14 @@ def test_a_particle_carries_its_ctf(canonical, raw):
 
 def test_a_particles_ctf_is_written_once_and_reads_back(tmp_path):
 	out = tmp_path / "out.star"
-	source = rxm.read(str(POLISHED))
+	source = cb.read(str(POLISHED))
 
 	source.write(str(out))
 
-	written = rxm.read(str(out)).raw["particles"].to_pandas()
+	written = cb.read(str(out)).raw["particles"].to_pandas()
 	assert not written.columns.duplicated().any()
 	ctf = ["defocus_u", "defocus_v", "defocus_angle", "phase_shift"]
 	assert_same(
-		rxm.read(str(out))["particles"].to_pandas()[ctf],
+		cb.read(str(out))["particles"].to_pandas()[ctf],
 		source["particles"].to_pandas()[ctf],
 	)

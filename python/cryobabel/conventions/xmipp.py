@@ -9,8 +9,8 @@ read from one has no shift.
 
 from __future__ import annotations
 
-from rexlib_metadata.convention import ConventionBundle
-from rexlib_metadata.conventions import relion
+from cryobabel.convention import ConventionBundle
+from cryobabel.conventions import relion
 
 HEADER = "# XMIPP_STAR_1 *"
 

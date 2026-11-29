@@ -4,23 +4,23 @@ import numpy as np
 import pandas as pd
 import pytest
 
-import rexlib_metadata as rxm
-from rexlib_metadata import pose
+import cryobabel as cb
+from cryobabel import pose
 
 from .support import CSV, assert_same, rodrigues
 
 
 @pytest.fixture
 def _raw():
-	return rxm.read(str(CSV)).raw.to_pandas()
+	return cb.read(str(CSV)).raw.to_pandas()
 
 
 def test_a_csv_file_is_read_without_being_told_what_it_is():
-	assert rxm.read(str(CSV)).names == ("particles", "optics")
+	assert cb.read(str(CSV)).names == ("particles", "optics")
 
 
 def test_the_particles_come_back_canonical(_raw):
-	df = rxm.read(str(CSV))["particles"].to_pandas()
+	df = cb.read(str(CSV))["particles"].to_pandas()
 
 	assert df["image_path"].tolist() == _raw["data_input_relpath"].tolist()
 	assert df["image_index"].tolist() == _raw["data_input_idx"].tolist()
@@ -34,7 +34,7 @@ def test_the_particles_come_back_canonical(_raw):
 
 
 def test_a_pose_becomes_the_transpose_of_its_rotation(_raw):
-	df = rxm.read(str(CSV))["particles"].to_pandas()
+	df = cb.read(str(CSV))["particles"].to_pandas()
 
 	rotations = pose.matrices(df["transform"])[:, :, :3]
 
@@ -46,7 +46,7 @@ def test_a_pose_becomes_the_transpose_of_its_rotation(_raw):
 
 
 def test_a_shift_comes_back_in_angstrom(_raw):
-	df = rxm.read(str(CSV))["particles"].to_pandas()
+	df = cb.read(str(CSV))["particles"].to_pandas()
 
 	_, origin = pose.relion(df["transform"])
 
@@ -59,7 +59,7 @@ def test_a_shift_comes_back_in_angstrom(_raw):
 
 
 def test_the_optics_are_one_row_per_setting(_raw):
-	optics = rxm.read(str(CSV))["optics"].to_pandas()
+	optics = cb.read(str(CSV))["optics"].to_pandas()
 
 	assert optics["optics_group"].tolist() == [1]
 	assert optics["voltage"].tolist() == [_raw["ctf_params.akv"][0]]
@@ -78,7 +78,7 @@ def test_two_settings_are_two_groups_numbered_as_first_held(tmp_path):
 	path = tmp_path / "two.csv"
 	path.write_text("\n".join([*lines[:7], *(",".join(r) for r in rows)]))
 
-	result = rxm.read(str(path))
+	result = cb.read(str(path))
 
 	groups = result["particles"].to_pandas()["optics_group"].tolist()
 	assert groups == [1, 2] * (len(rows) // 2)
@@ -88,17 +88,17 @@ def test_two_settings_are_two_groups_numbered_as_first_held(tmp_path):
 
 def test_a_csv_file_converts_to_relion(tmp_path):
 	out = tmp_path / "out.star"
-	source = rxm.read(str(CSV))
+	source = cb.read(str(CSV))
 
 	source.write(str(out))
 
-	again = rxm.read(str(out))
+	again = cb.read(str(out))
 	for name in ("particles", "optics"):
 		assert_same(again[name].to_pandas(), source[name].to_pandas())
 
 
 def test_a_csv_file_reads_in_chunks_as_it_reads_whole():
-	view = rxm.read(str(CSV)).joined("particles")
+	view = cb.read(str(CSV)).joined("particles")
 
 	chunks = [chunk.to_pandas() for chunk in view.chunks(3)]
 

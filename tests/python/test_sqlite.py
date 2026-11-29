@@ -8,10 +8,10 @@ import pandas as pd
 import pyarrow as pa
 import pytest
 
-import rexlib_metadata as rxm
-from rexlib_metadata.convention import RawTable
-from rexlib_metadata.conventions.relion import relion4_bundle
-from rexlib_metadata.formats.sqlite import SqliteReader, SqliteWriter
+import cryobabel as cb
+from cryobabel.convention import RawTable
+from cryobabel.conventions.relion import relion4_bundle
+from cryobabel.formats.sqlite import SqliteReader, SqliteWriter
 
 from .support import STAR
 
@@ -37,13 +37,13 @@ def _particles(tmp_path, rows=3, name="data.sqlite"):
 
 
 def test_every_table_reads_in_the_order_it_was_made(tmp_path):
-	raw = rxm.read(_particles(tmp_path)).raw
+	raw = cb.read(_particles(tmp_path)).raw
 
 	assert raw.names == ("particles", "properties")
 
 
 def test_a_column_has_the_type_the_file_declares(tmp_path):
-	table = rxm.read(_particles(tmp_path)).raw["particles"].tables()[0].table
+	table = cb.read(_particles(tmp_path)).raw["particles"].tables()[0].table
 
 	assert table.schema == pa.schema(
 		[("id", pa.int64()), ("defocus", pa.float64()), ("path", pa.string())]
@@ -52,7 +52,7 @@ def test_a_column_has_the_type_the_file_declares(tmp_path):
 
 
 def test_a_column_declaring_nothing_is_text(tmp_path):
-	raw = rxm.read(_particles(tmp_path)).raw["properties"].to_pandas()
+	raw = cb.read(_particles(tmp_path)).raw["properties"].to_pandas()
 
 	assert raw["key"].tolist() == ["sampling"]
 	assert raw["value"].tolist() == ["1.2"]
@@ -115,11 +115,11 @@ def test_a_file_that_is_not_sqlite_says_so(tmp_path):
 
 
 def test_what_was_read_writes_back_the_same(tmp_path):
-	source = rxm.read(_particles(tmp_path)).raw
+	source = cb.read(_particles(tmp_path)).raw
 	out = str(tmp_path / "out.db")
 
 	source.write(out)
-	again = rxm.read(out).raw
+	again = cb.read(out).raw
 
 	assert again.names == source.names
 	for name in source.names:
@@ -131,8 +131,8 @@ def test_what_was_read_writes_back_the_same(tmp_path):
 def test_a_star_file_writes_as_sqlite_tables_of_text(tmp_path):
 	out = str(tmp_path / "out.sqlite")
 
-	rxm.read(str(STAR / "rln3.1_data_style.star")).raw.write(out)
-	again = rxm.read(out).raw
+	cb.read(str(STAR / "rln3.1_data_style.star")).raw.write(out)
+	again = cb.read(out).raw
 
 	assert again.names == ("block_1", "block_2", "block_3")
 	assert again["block_2"].tables()[0].table.schema.types[0] == pa.string()
@@ -144,7 +144,7 @@ def test_a_write_replaces_what_the_file_held(tmp_path):
 
 	SqliteWriter().write_tables(path, [table])
 
-	assert rxm.read(path).raw.names == ("only",)
+	assert cb.read(path).raw.names == ("only",)
 
 
 def test_a_column_sqlite_has_no_type_for_is_refused(tmp_path):
@@ -156,7 +156,7 @@ def test_a_column_sqlite_has_no_type_for_is_refused(tmp_path):
 
 
 def test_no_convention_reads_a_generic_database(tmp_path):
-	result = rxm.read(_particles(tmp_path))
+	result = cb.read(_particles(tmp_path))
 
 	assert result.names == ()
 	assert result.raw.names == ("particles", "properties")
@@ -177,11 +177,11 @@ def test_a_table_keeping_none_of_the_columns_keeps_its_rows(tmp_path):
 def test_a_canonical_read_of_some_columns_reads_a_file_of_tables(tmp_path):
 	star = Path(__file__).parent.parent / "files" / "star"
 	path = str(tmp_path / "subtomo.sqlite")
-	rxm.read(str(star / "relion3.1_subtomo.star")).raw.write(path)
+	cb.read(str(star / "relion3.1_subtomo.star")).raw.write(path)
 
-	result = rxm.read(path, columns=["transform"], bundle=relion4_bundle())
+	result = cb.read(path, columns=["transform"], bundle=relion4_bundle())
 
-	star = rxm.read(str(star / "relion3.1_subtomo.star"), columns=["transform"])
+	star = cb.read(str(star / "relion3.1_subtomo.star"), columns=["transform"])
 	assert result["particles"].to_arrow().equals(star["particles"].to_arrow())
 
 

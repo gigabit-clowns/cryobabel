@@ -12,7 +12,7 @@ import pyarrow.compute as pc
 if TYPE_CHECKING:
 	from collections.abc import Callable, Collection
 
-	from rexlib_metadata.schema import Schema, TableSchema
+	from cryobabel.schema import Schema, TableSchema
 
 	Rows = Collection[int] | Collection[bool] | pa.Array | pa.ChunkedArray
 

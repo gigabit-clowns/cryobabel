@@ -9,9 +9,9 @@ from typing import TYPE_CHECKING
 
 import pyarrow as pa
 
-from rexlib_metadata._arrow import as_arrow_table, to_pandas
-from rexlib_metadata.convention import RawSchema, RawTable, as_bundles
-from rexlib_metadata.editing import (
+from cryobabel._arrow import as_arrow_table, to_pandas
+from cryobabel.convention import RawSchema, RawTable, as_bundles
+from cryobabel.editing import (
 	Edit,
 	as_mask,
 	as_positions,
@@ -21,11 +21,11 @@ from rexlib_metadata.editing import (
 	shown,
 	streamed,
 )
-from rexlib_metadata.engine import produced_tables, source_columns
-from rexlib_metadata.join import joined_all
-from rexlib_metadata.reading import ROWS, Reading, block_chunks, narrowed_all
-from rexlib_metadata.rewrite import Destination, Rewrite
-from rexlib_metadata.writing import replaced, typed
+from cryobabel.engine import produced_tables, source_columns
+from cryobabel.join import joined_all
+from cryobabel.reading import ROWS, Reading, block_chunks, narrowed_all
+from cryobabel.rewrite import Destination, Rewrite
+from cryobabel.writing import replaced, typed
 
 if TYPE_CHECKING:
 	from collections.abc import Iterable, Iterator, Sequence, Set
@@ -33,12 +33,12 @@ if TYPE_CHECKING:
 	import pandas as pd
 	import polars as pl
 
-	from rexlib_metadata._arrow import Frame
-	from rexlib_metadata.abc import Reader, Writer
-	from rexlib_metadata.convention import ConventionBundle
-	from rexlib_metadata.editing import Mask, Positions, Rows
-	from rexlib_metadata.registry import MetadataRegistry
-	from rexlib_metadata.schema import Relation, Schema, TableSchema
+	from cryobabel._arrow import Frame
+	from cryobabel.abc import Reader, Writer
+	from cryobabel.convention import ConventionBundle
+	from cryobabel.editing import Mask, Positions, Rows
+	from cryobabel.registry import MetadataRegistry
+	from cryobabel.schema import Relation, Schema, TableSchema
 
 
 class RawResult:

@@ -6,8 +6,8 @@ from __future__ import annotations
 
 import pyarrow as pa
 
-from rexlib_metadata.pose import TRANSFORM
-from rexlib_metadata.schema import (
+from cryobabel.pose import TRANSFORM
+from cryobabel.schema import (
 	ColumnDescriptor,
 	Relation,
 	Schema,

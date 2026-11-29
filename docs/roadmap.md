@@ -9,10 +9,10 @@ Loose ends are issues, not lines here.
 | Phase | Delivered |
 |---|---|
 | 0 Skeleton | Rust `cdylib` with pyo3 and arrow, maturin package, CI on Linux, macOS and Windows |
-| 1 STAR read | `rxm.read()`, `RawResult` / `ReadResult` to pandas and polars, `MetadataRegistry` |
+| 1 STAR read | `cb.read()`, `RawResult` / `ReadResult` to pandas and polars, `MetadataRegistry` |
 | 1b Parser | Lexer, parser and builder split; quoting, comments; `Error` with path and line |
 | 2 Conventions | Schema, read conventions, bundles, the read engine; Relion 4 bundle for `.star`; `result.raw` |
-| 3 STAR write | `StarWriter`, write conventions, `result.write(path)`, `rxm.write(path, tables)` from memory; roundtrip over real files |
+| 3 STAR write | `StarWriter`, write conventions, `result.write(path)`, `cb.write(path, tables)` from memory; roundtrip over real files |
 | 4 Forwarding | `columns=`; a write rereads the source and carries every column, with `updated`, `take` and `where` |
 | 5 Chunks | `result[name].chunks(n)` streams in bounded memory |
 | 6 Multi-table, CD | Every block surfaced, `result.names`; development release on push to `main` |
@@ -24,7 +24,7 @@ over several lines, and more than one `loop_` in a block.
 
 ## Phase 6 — open
 
-- [ ] PyPI release, waiting on the name (#40)
+- [ ] PyPI release as cryobabel (#40)
 
 ## Phase 7 — Xmipp XMD
 

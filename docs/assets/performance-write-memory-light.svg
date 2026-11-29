@@ -12,10 +12,10 @@
 <text x="595.5" y="320.0" fill="#898781" font-size="12" font-weight="400" text-anchor="middle" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">15</text>
 <line x1="690.0" y1="86" x2="690.0" y2="302.0" stroke="#e1e0d9" stroke-width="1"/>
 <text x="690.0" y="320.0" fill="#898781" font-size="12" font-weight="400" text-anchor="middle" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">20</text>
-<text x="300.0" y="108.5" fill="#0b0b0b" font-size="14" font-weight="600" text-anchor="end" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">rexlib-metadata, canonical (rereads)</text>
+<text x="300.0" y="108.5" fill="#0b0b0b" font-size="14" font-weight="600" text-anchor="end" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">cryobabel, canonical (rereads)</text>
 <path d="M312.0,92.0 H313.6 Q315.2,92.0 315.2,93.6 V114.4 Q315.2,116.0 313.6,116.0 H312.0 Z" fill="#2a78d6"/>
 <text x="323.2" y="108.5" fill="#52514e" font-size="13" font-weight="400" text-anchor="start" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">0.17 GiB</text>
-<text x="300.0" y="152.5" fill="#0b0b0b" font-size="14" font-weight="600" text-anchor="end" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">rexlib-metadata, raw (as read)</text>
+<text x="300.0" y="152.5" fill="#0b0b0b" font-size="14" font-weight="600" text-anchor="end" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">cryobabel, raw (as read)</text>
 <path d="M312.0,136.0 H364.1 Q368.1,136.0 368.1,140.0 V156.0 Q368.1,160.0 364.1,160.0 H312.0 Z" fill="#2a78d6"/>
 <text x="376.1" y="152.5" fill="#52514e" font-size="13" font-weight="400" text-anchor="start" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">2.97 GiB</text>
 <text x="300.0" y="196.5" fill="#0b0b0b" font-size="14" font-weight="400" text-anchor="end" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">starfile-rs, as read</text>

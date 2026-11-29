@@ -31,8 +31,7 @@ sits under both.
 ## Decisions
 
 - **A library of its own**, part of REX and depending on nothing else in it.
-  The name is open until the first PyPI release (`vitrio-metadata` is the
-  other candidate).
+  Named cryobabel after Open Babel, chemistry's format translator.
 - **Arrow is the canonical form**: `arrow-rs` in Rust, the C Data Interface
   across the boundary. pandas and polars are extras, imported only by
   `to_pandas()` / `to_polars()`.
@@ -76,13 +75,13 @@ sits under both.
 
 `pyo3-arrow` returns `arro3` objects. arro3 is not a dependency: every Rust
 entry point returning Arrow goes through `to_pyarrow_table` in `_arrow.py`,
-which consumes the Arrow protocol. `_rexlib.pyi` types those entry points as
+which consumes the Arrow protocol. `_core.pyi` types those entry points as
 `ArrowArrayExportable` (one method, `__arrow_c_array__`), never as an arro3
 class.
 
 ## The schema layer
 
-`python/rexlib_metadata/schema.py`; knows no file format.
+`python/cryobabel/schema.py`; knows no file format.
 
 | Type | What it is |
 |---|---|
@@ -100,7 +99,7 @@ class.
 
 ## The convention layer
 
-`python/rexlib_metadata/convention.py`.
+`python/cryobabel/convention.py`.
 
 ```python
 ArrowColumn = pa.Array | pa.ChunkedArray
@@ -231,7 +230,7 @@ undeclared output raises, and a table nothing writes raises.
 - Values are converted with Arrow's cast: a float is the shortest text that
   reads back as the same `float64`. A convention may format its own column.
 - A related table the destination's conventions do not write is joined into
-  the rows that point at it (XMD has no optics table). `rxm.write` puts a
+  the rows that point at it (XMD has no optics table). `cb.write` puts a
   table that others point at first.
 - **Same format** means the same writer, class and configuration, not the
   same suffix (`.sqlite` and `.db` are one; `.star` and `.xmd` are two). Then
@@ -286,7 +285,7 @@ global_registry.register_bundle(".star", bundle, prepend=True)
 `MetadataRegistry` (`registry.py`) maps a lower-cased extension to a reader,
 a writer and an ordered list of bundles (`register_reader`,
 `register_writer`, `register_bundle(..., prepend=False)`).
-`global_registry` holds what ships; `rxm.new_registry(schema)` builds
+`global_registry` holds what ships; `cb.new_registry(schema)` builds
 another holding the same, over a schema of the caller's.
 
 Overrides at the call site, each an instance: `reader=` and `bundle=` on
@@ -296,7 +295,7 @@ registered. A write rereads its source through the reader it was read with.
 
 ## Laziness, projection and forwarding
 
-- `rxm.read()` returns a `ReadResult` and reads no row. Rows are read by
+- `cb.read()` returns a `ReadResult` and reads no row. Rows are read by
   `to_pandas()`, `to_polars()` or `chunks()`; `names` reads the schemas
   alone. No file handle
   outlives the call doing the I/O.
@@ -324,10 +323,10 @@ Text formats are paginated by the parser; SQLite by a cursor per table.
 ## The public API
 
 ```python
-import rexlib_metadata as rxm
+import cryobabel as cb
 
-result = rxm.read("particles.star")
-result = rxm.read("particles.star", columns=["coord_x"],
+result = cb.read("particles.star")
+result = cb.read("particles.star", columns=["coord_x"],
                   bundle=relion4_bundle(), reader=StarReader())
 df = result.to_pandas()                      # or .to_polars()
 result.names                                 # canonical tables filled
@@ -338,14 +337,14 @@ for chunk in result["particles"].chunks(10_000):
 result.raw["particles"].to_pandas()          # the file's own names
 result.write("out.xmd")                      # converts
 
-result = rxm.read("particles.star", columns=["coord_x"])
+result = cb.read("particles.star", columns=["coord_x"])
 df = result.to_pandas()
 df["coord_x"] += 10
 result.updated(df).write("out.star")         # every other column forwarded
 kept = df[df["coord_x"] > 0]
 result.take(kept.index).updated(kept).write("subset.star")
 
-rxm.write("new.star", {"particles": frame})  # canonical tables from memory
+cb.write("new.star", {"particles": frame})  # canonical tables from memory
 ```
 
 ## Formats

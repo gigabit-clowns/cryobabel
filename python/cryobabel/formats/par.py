@@ -16,8 +16,8 @@ from typing import TYPE_CHECKING
 
 import pyarrow as pa
 
-from rexlib_metadata.abc import Reader
-from rexlib_metadata.convention import RawSchema, RawTable
+from cryobabel.abc import Reader
+from cryobabel.convention import RawSchema, RawTable
 
 if TYPE_CHECKING:
 	from collections.abc import Iterator, Set

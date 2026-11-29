@@ -24,7 +24,7 @@ if TYPE_CHECKING:
 	import pandas as pd
 	import polars as pl
 
-	from rexlib_metadata.convention import ArrowColumn
+	from cryobabel.convention import ArrowColumn
 
 	Transforms = ArrowColumn | pd.Series | pl.Series | Sequence[Sequence[float]]
 	Matrix = tuple[tuple[np.ndarray, ...], ...]
