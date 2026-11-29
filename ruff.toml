@@ -45,7 +45,7 @@ ignore = [
 ]
 
 [lint.isort]
-known-first-party = ["benchmarks", "rexlib_metadata"]
+known-first-party = ["benchmarks", "cryobabel"]
 
 [lint.pydocstyle]
 convention = "pep257"

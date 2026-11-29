@@ -10,19 +10,19 @@ from typing import TYPE_CHECKING
 
 import pyarrow as pa
 
-from rexlib_metadata.convention import RawSchema
-from rexlib_metadata.engine import assigned, in_context, keyed, read_canonical
+from cryobabel.convention import RawSchema
+from cryobabel.engine import assigned, in_context, keyed, read_canonical
 
 if TYPE_CHECKING:
 	from collections.abc import Iterable, Iterator, Set
 
-	from rexlib_metadata.convention import (
+	from cryobabel.convention import (
 		ConventionBundle,
 		RawTable,
 		ReadConvention,
 	)
-	from rexlib_metadata.result import RawResult
-	from rexlib_metadata.schema import Schema
+	from cryobabel.result import RawResult
+	from cryobabel.schema import Schema
 
 ROWS = 100_000
 

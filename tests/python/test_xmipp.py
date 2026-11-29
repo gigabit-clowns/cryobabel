@@ -6,17 +6,17 @@ import pandas as pd
 import pyarrow as pa
 import pytest
 
-import rexlib_metadata as rxm
-from rexlib_metadata import pose
-from rexlib_metadata.convention import RawTable
-from rexlib_metadata.conventions.xmipp import Pose
-from rexlib_metadata.formats.star import StarWriter
+import cryobabel as cb
+from cryobabel import pose
+from cryobabel.convention import RawTable
+from cryobabel.conventions.xmipp import Pose
+from cryobabel.formats.star import StarWriter
 
 from .support import XMD
 
 
 def _read(name):
-	return rxm.read(str(XMD / name))
+	return cb.read(str(XMD / name))
 
 
 @pytest.mark.parametrize(
@@ -69,7 +69,7 @@ def test_an_xmd_is_written_with_the_header_xmipp_looks_for(tmp_path):
 	out = tmp_path / "out.xmd"
 
 	source.write(str(out))
-	again = rxm.read(str(out))
+	again = cb.read(str(out))
 
 	assert out.read_text().splitlines()[0] == "# XMIPP_STAR_1 *"
 	pd.testing.assert_frame_equal(
@@ -84,7 +84,7 @@ def test_an_xmd_written_as_star_speaks_relion(tmp_path):
 	out = tmp_path / "out.star"
 
 	_read("c3_stk.xmd").write(str(out))
-	raw = rxm.read(str(out)).raw.to_pandas()
+	raw = cb.read(str(out)).raw.to_pandas()
 
 	assert raw["_rlnImageName"][0] == "000001@c3_stk.mrc"
 	assert "_rlnAngleRot" in raw.columns
@@ -108,11 +108,11 @@ def test_xmipps_other_extensions_are_xmd(tmp_path, extension):
 	renamed.write_bytes((XMD / "c3_stk.xmd").read_bytes())
 	out = tmp_path / f"out{extension}"
 
-	rxm.read(str(renamed)).write(str(out))
+	cb.read(str(renamed)).write(str(out))
 
 	assert out.read_text().splitlines()[0] == "# XMIPP_STAR_1 *"
 	pd.testing.assert_frame_equal(
-		rxm.read(str(out))["particles"].to_pandas(),
+		cb.read(str(out))["particles"].to_pandas(),
 		source["particles"].to_pandas(),
 	)
-	assert "_shiftX" in rxm.read(str(out)).raw.to_pandas().columns
+	assert "_shiftX" in cb.read(str(out)).raw.to_pandas().columns

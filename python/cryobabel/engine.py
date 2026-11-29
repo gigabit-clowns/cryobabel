@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 		Sequence,
 	)
 
-	from rexlib_metadata.convention import (
+	from cryobabel.convention import (
 		ArrowColumn,
 		ConventionBundle,
 		RawSchema,
@@ -26,7 +26,7 @@ if TYPE_CHECKING:
 		ReadConvention,
 		WriteConvention,
 	)
-	from rexlib_metadata.schema import (
+	from cryobabel.schema import (
 		ColumnDescriptor,
 		Schema,
 		TableSchema,

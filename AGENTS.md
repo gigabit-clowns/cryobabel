@@ -1,4 +1,4 @@
-# Working on rexlib-metadata
+# Working on cryobabel
 
 Reads and writes CryoEM metadata — Relion STAR, Xmipp XMD, SQLite,
 cryoSPARC `.cs` and `.csv`, FREALIGN `.par` —
@@ -8,7 +8,7 @@ the REX suite (gigabit-clowns), but depends on nothing else in it.
 ## In short
 
 - Rust parses and produces Arrow; Python decides everything else. The public
-  extension surface is the Python ABCs; `_rexlib` is private.
+  extension surface is the Python ABCs; `_core` is private.
 - `bash scripts/local-gate.sh` runs what CI runs. Green before pushing.
 - Everything written down — docs, code, comments, commits, pull requests —
   is in English.
@@ -20,11 +20,11 @@ the REX suite (gigabit-clowns), but depends on nothing else in it.
 
 | Path | Holds |
 |---|---|
-| `src/lib.rs` | The PyO3 module `_rexlib`: wrappers and error conversion only |
+| `src/lib.rs` | The PyO3 module `_core`: wrappers and error conversion only |
 | `src/error.rs` | `Error`, carrying the path and the line |
 | `src/text/` | Format-agnostic: `Token`, `Lexer`, the line-at-a-time `Parser`, `ArrowSink` (rows ↔ `Utf8` batches) |
 | `src/star/` | STAR's lexer and writer, and `read_tables` / `Chunks` |
-| `python/rexlib_metadata/abc.py` | `Reader` and `Writer` |
+| `python/cryobabel/abc.py` | `Reader` and `Writer` |
 | `…/registry.py` | `MetadataRegistry`: picks reader, writer and bundles |
 | `…/schema.py`, `canonical.py` | The canonical columns and tables, from `docs/canonical.md` |
 | `…/pose.py` | The canonical transform, and Relion's angles to and from it |
@@ -37,7 +37,7 @@ the REX suite (gigabit-clowns), but depends on nothing else in it.
 | `…/rewrite.py` | A canonical view's write: the plan, the sources, the chunks |
 | `…/editing.py` | What `take`, `where` and `updated` change, read or written |
 | `…/writing.py`, `join.py`, `_arrow.py` | Writing frames, the optics join, Arrow conversions |
-| `…/_rexlib.pyi` | Hand-written stubs for the compiled module |
+| `…/_core.pyi` | Hand-written stubs for the compiled module |
 | `tests/python/`, `tests/files/` | pytest suites; real files, each with its origin |
 | `benchmarks/`, `scripts/` | CodSpeed benchmarks; gate, comparison, charts, the docs site |
 | `docs/pdoc/` | The templates of the Python reference |
@@ -51,7 +51,7 @@ Rust does file I/O and parsing and produces Arrow. Python does the policy:
 which reader, which convention, what a canonical table is.
 
 A user adds a format by subclassing `Reader` / `Writer` in pure Python and
-registering it. `StarReader` is an ordinary such class that calls `_rexlib`;
+registering it. `StarReader` is an ordinary such class that calls `_core`;
 whatever it can do, a user's reader must be able to do. Built-ins are
 registered in `__init__.py`; `registry.py` names no format.
 
@@ -69,7 +69,7 @@ operation, and maps `Error` to an `OSError` subclass (I/O), `ValueError`
 
 ```bash
 pip install --group develop    # maturin and pyarrow
-maturin develop                # the extension, into python/rexlib_metadata/
+maturin develop                # the extension, into python/cryobabel/
 pip install --group test --group lint --group docs
 pytest tests/python/
 cargo test
@@ -89,11 +89,11 @@ must stay off in `Cargo.toml`: with it, `cargo test` does not link.
 - Tabs in Python and Rust, counted as four columns of 80; spaces in YAML
   (two), TOML (four) and Markdown code blocks. `.editorconfig`,
   `rustfmt.toml` and `ruff.toml` are the authority; CI enforces them.
-- Examples import the package as `rxm`.
+- Examples import the package as `cb`.
 - Every source file, tests included, opens with
   `# SPDX-License-Identifier: LGPL-2.1-or-later` (`// ` in Rust; after the
   shebang in shell).
-- A function added to `_rexlib` gets its stub in `_rexlib.pyi` in the same
+- A function added to `_core` gets its stub in `_core.pyi` in the same
   pull request. mypy runs with `pyarrow-stubs`; narrow with `cast`, never a
   blanket ignore.
 - A class is named after the interface it implements, distinguishing part
@@ -172,7 +172,7 @@ Every word here is read by every agent on every task, so:
 ## Design invariants — do not violate
 
 - The public extension surface is the Python ABCs. Rust traits are internal,
-  and `_rexlib` is private.
+  and `_core` is private.
 - A reader never infers a type: it reports what the format states, `Utf8`
   for STAR, and typing is the schema's.
 - Missing is Arrow's null. A value that does not parse is an error naming

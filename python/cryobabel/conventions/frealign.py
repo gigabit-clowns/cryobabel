@@ -15,13 +15,13 @@ from typing import TYPE_CHECKING
 import pyarrow as pa
 import pyarrow.compute as pc
 
-from rexlib_metadata.convention import ConventionBundle, ReadConvention
-from rexlib_metadata.conventions import relion
+from cryobabel.convention import ConventionBundle, ReadConvention
+from cryobabel.conventions import relion
 
 if TYPE_CHECKING:
 	import numpy as np
 
-	from rexlib_metadata.convention import ArrowColumn, RawSchema
+	from cryobabel.convention import ArrowColumn, RawSchema
 
 
 class ImageReference(ReadConvention):

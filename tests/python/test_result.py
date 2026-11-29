@@ -8,15 +8,15 @@ import polars as pl
 import pyarrow as pa
 import pytest
 
-import rexlib_metadata as rxm
-from rexlib_metadata import ReadResult
-from rexlib_metadata.abc import Reader, Writer
-from rexlib_metadata.canonical import SCHEMA
-from rexlib_metadata.convention import ConventionBundle, RawTable
-from rexlib_metadata.conventions.relion import relion4_bundle
-from rexlib_metadata.engine import source_columns
-from rexlib_metadata.formats.star import StarReader
-from rexlib_metadata.registry import MetadataRegistry
+import cryobabel as cb
+from cryobabel import ReadResult
+from cryobabel.abc import Reader, Writer
+from cryobabel.canonical import SCHEMA
+from cryobabel.convention import ConventionBundle, RawTable
+from cryobabel.conventions.relion import relion4_bundle
+from cryobabel.engine import source_columns
+from cryobabel.formats.star import StarReader
+from cryobabel.registry import MetadataRegistry
 
 from .support import STAR, SUBTOMO, CountingStar, registry_of
 
@@ -50,27 +50,27 @@ def _copy(name, tmp_path):
 
 def test_two_columns_read_and_one_changed_write_back_all_of_them(tmp_path):
 	source = str(STAR / "one_loop.star")
-	result = rxm.read(source, columns=["coord_x", "coord_y"])
+	result = cb.read(source, columns=["coord_x", "coord_y"])
 	df = result.to_pandas()
 	df["coord_x"] += 10
 	out = str(tmp_path / "out.star")
 
 	result.updated(df).write(out)
 
-	before = rxm.read(source).raw.to_pandas()
-	after = rxm.read(out).raw.to_pandas()
+	before = cb.read(source).raw.to_pandas()
+	after = cb.read(out).raw.to_pandas()
 	assert set(after.columns) >= set(before.columns)
 	assert after["_rlnCoordinateX"].astype(float).tolist() == pytest.approx(
 		(before["_rlnCoordinateX"].astype(float) + 10).tolist()
 	)
 	pd.testing.assert_frame_equal(
-		rxm.read(out).to_pandas().drop(columns="coord_x"),
-		rxm.read(source).to_pandas().drop(columns="coord_x"),
+		cb.read(out).to_pandas().drop(columns="coord_x"),
+		cb.read(source).to_pandas().drop(columns="coord_x"),
 	)
 
 
 def test_a_projection_shows_the_columns_asked_for_in_that_order():
-	result = rxm.read(
+	result = cb.read(
 		str(STAR / "one_loop.star"), columns=["coord_y", "image_path"]
 	)
 
@@ -88,7 +88,7 @@ def test_a_projection_shows_the_columns_asked_for_in_that_order():
 	],
 )
 def test_a_projection_names_the_tables_that_declare_a_column(columns, names):
-	result = rxm.read(str(STAR / "rln3.1_data_style.star"), columns=columns)
+	result = cb.read(str(STAR / "rln3.1_data_style.star"), columns=columns)
 
 	assert result.names == names
 
@@ -97,11 +97,11 @@ def test_a_column_no_table_declares_raises_before_the_file_is_opened(
 	tmp_path,
 ):
 	with pytest.raises(ValueError, match="No canonical table declares 'x'"):
-		rxm.read(str(tmp_path / "missing.star"), columns=["x"])
+		cb.read(str(tmp_path / "missing.star"), columns=["x"])
 
 
 def test_a_column_the_file_does_not_hold_raises():
-	result = rxm.read(
+	result = cb.read(
 		str(STAR / "rln3.1_data_style.star"), columns=["transform"]
 	)
 
@@ -112,13 +112,13 @@ def test_a_column_the_file_does_not_hold_raises():
 def test_a_view_of_one_table_writes_every_table(tmp_path):
 	out = str(tmp_path / "out.star")
 
-	rxm.read(str(STAR / "rln3.1_data_style.star"))["particles"].write(out)
+	cb.read(str(STAR / "rln3.1_data_style.star"))["particles"].write(out)
 
-	assert rxm.read(out).names == ("particles", "optics")
+	assert cb.read(out).names == ("particles", "optics")
 
 
 def test_updates_of_another_length_raise(tmp_path):
-	result = rxm.read(str(STAR / "one_loop.star"), columns=["coord_x"])
+	result = cb.read(str(STAR / "one_loop.star"), columns=["coord_x"])
 	edited = result.updated(result.to_pandas().head(1))
 	out = str(tmp_path / "out.star")
 
@@ -127,36 +127,36 @@ def test_updates_of_another_length_raise(tmp_path):
 
 
 def test_updates_go_to_the_table_the_view_shows(tmp_path):
-	result = rxm.read(str(STAR / "rln3.1_data_style.star"))["optics"]
+	result = cb.read(str(STAR / "rln3.1_data_style.star"))["optics"]
 	df = result.to_pandas()
 	df["voltage"] = 200.0
 	out = str(tmp_path / "out.star")
 
 	result.updated(df).write(out)
 
-	assert rxm.read(out)["optics"].to_pandas()["voltage"].tolist() == [200.0]
+	assert cb.read(out)["optics"].to_pandas()["voltage"].tolist() == [200.0]
 
 
 def test_updates_may_be_polars(tmp_path):
-	result = rxm.read(str(STAR / "one_loop.star"), columns=["coord_x"])
+	result = cb.read(str(STAR / "one_loop.star"), columns=["coord_x"])
 	df = result.to_polars().with_columns(pl.col("coord_x") * 0)
 	out = str(tmp_path / "out.star")
 
 	result.updated(df).write(out)
 
-	x = rxm.read(out, columns=["coord_x"]).to_pandas()["coord_x"]
+	x = cb.read(out, columns=["coord_x"]).to_pandas()["coord_x"]
 	assert set(x) == {0.0}
 
 
 def test_a_result_writes_over_its_own_source(tmp_path):
 	path = _copy("one_loop.star", tmp_path)
-	result = rxm.read(path, columns=["coord_x"])
+	result = cb.read(path, columns=["coord_x"])
 	df = result.to_pandas()
 	df["coord_x"] = 1.0
 
 	result.updated(df).write(path)
 
-	assert set(rxm.read(path).to_pandas()["coord_x"]) == {1.0}
+	assert set(cb.read(path).to_pandas()["coord_x"]) == {1.0}
 	assert sorted(p.name for p in tmp_path.iterdir()) == ["one_loop.star"]
 
 
@@ -194,7 +194,7 @@ def test_a_projected_read_parses_only_the_columns_it_keeps():
 		source_columns(["coord_x"], [relion4_bundle()], SCHEMA)
 	]
 	assert frame["coord_x"].tolist() == (
-		rxm.read(path)["particles"].to_pandas()["coord_x"].tolist()
+		cb.read(path)["particles"].to_pandas()["coord_x"].tolist()
 	)
 
 
@@ -229,7 +229,7 @@ def test_the_parser_keeps_what_a_read_and_a_select_would(name):
 
 def test_a_canonical_read_keeps_nothing_of_the_file():
 	reader = CountingStar()
-	result = rxm.read(str(STAR / "one_loop.star"), reader=reader)
+	result = cb.read(str(STAR / "one_loop.star"), reader=reader)
 
 	result["particles"].to_pandas()
 	result["particles"].to_pandas()
@@ -263,8 +263,8 @@ def test_a_narrowed_read_takes_the_block_a_full_read_takes(tmp_path):
 	path = tmp_path / "two.star"
 	path.write_text(_TWO_FILLERS)
 
-	full = rxm.read(str(path))["particles"].to_pandas()
-	narrowed = rxm.read(str(path), columns=["coord_x"])["particles"]
+	full = cb.read(str(path))["particles"].to_pandas()
+	narrowed = cb.read(str(path), columns=["coord_x"])["particles"]
 
 	assert narrowed.to_pandas()["coord_x"].tolist() == full["coord_x"].tolist()
 
@@ -273,13 +273,13 @@ def test_a_narrowed_read_writes_back_into_its_own_block(tmp_path):
 	path = tmp_path / "two.star"
 	path.write_text(_TWO_FILLERS)
 	out = str(tmp_path / "out.star")
-	view = rxm.read(str(path), columns=["coord_x"])["particles"]
+	view = cb.read(str(path), columns=["coord_x"])["particles"]
 	frame = view.to_pandas()
 	frame["coord_x"] += 0.5
 
 	view.updated(frame).write(out)
 
-	written = rxm.read(out).raw
+	written = cb.read(out).raw
 	kept = written["a"].to_pandas()["_rlnCoordinateX"]
 	assert kept.tolist() == ["1", "2", "3"]
 	particles = written["particles"].to_pandas()
@@ -300,7 +300,7 @@ def test_a_narrowed_read_writes_back_into_its_own_block(tmp_path):
 def test_updates_that_cannot_be_written_raise_before_anything_is(
 	tmp_path, updates, error
 ):
-	view = rxm.read(str(STAR / "relion3.1_subtomo.star"))["particles"]
+	view = cb.read(str(STAR / "relion3.1_subtomo.star"))["particles"]
 	rows = len(view.to_pandas())
 	frame = pa.table({k: v * rows for k, v in updates.items()})
 	out = tmp_path / "out.star"
@@ -312,7 +312,7 @@ def test_updates_that_cannot_be_written_raise_before_anything_is(
 
 
 def test_a_raw_table_reads_alone_however_it_is_read():
-	raw = rxm.read(str(STAR / "rln3.1_data_style.star")).raw
+	raw = cb.read(str(STAR / "rln3.1_data_style.star")).raw
 	second = raw.names[1]
 	view = raw[second]
 
@@ -343,7 +343,7 @@ def _file_of(tmp_path, content, name="made.star"):
 
 
 def _particles(path, **kwargs):
-	return rxm.read(path, **kwargs)["particles"]
+	return cb.read(path, **kwargs)["particles"]
 
 
 class _Closing(Reader):
@@ -428,7 +428,7 @@ def test_only_the_columns_asked_for_cross_over(tmp_path):
 
 
 def test_a_result_of_more_than_one_table_asks_which_one(tmp_path):
-	result = rxm.read(_file_of(tmp_path, _block("particles", 3)))
+	result = cb.read(_file_of(tmp_path, _block("particles", 3)))
 
 	with pytest.raises(ValueError, match=r"result\[name\]"):
 		result.chunks(2)
@@ -449,7 +449,7 @@ def test_only_the_block_that_fills_the_table_is_read(tmp_path):
 
 def test_a_table_no_convention_fills_says_so(tmp_path):
 	path = _file_of(tmp_path, _block("particles", 3))
-	raw = rxm.read(path).raw
+	raw = cb.read(path).raw
 	narrowed = ReadResult(raw, [ConventionBundle("none")], SCHEMA, "particles")
 
 	stream = narrowed.chunks(2)
@@ -502,7 +502,7 @@ def test_optics_come_from_their_block_when_the_particles_come_first(
 	tmp_path, columns
 ):
 	path = _file_of(tmp_path, PARTICLES_FIRST)
-	optics = rxm.read(path, columns=columns)["optics"]
+	optics = cb.read(path, columns=columns)["optics"]
 
 	whole = optics.to_pandas()
 	chunked = pd.concat(chunk.to_pandas() for chunk in optics.chunks(10))
@@ -528,7 +528,7 @@ def _both(tmp_path, *rows):
 		"data_\n\nloop_\n_rlnImageName\n_rlnOpticsGroup\n_rlnImagePixelSize\n"
 	)
 	body = "".join(f"{row}\n" for row in rows)
-	return rxm.read(_file_of(tmp_path, header + body))
+	return cb.read(_file_of(tmp_path, header + body))
 
 
 def test_a_block_holding_both_tables_fills_both_one_row_per_group(tmp_path):
@@ -551,13 +551,13 @@ def _subtomo(request, tmp_path):
 	if request.param == ".star":
 		return str(SUBTOMO)
 	path = str(tmp_path / f"subtomo{request.param}")
-	rxm.read(str(SUBTOMO)).raw.write(path)
+	cb.read(str(SUBTOMO)).raw.write(path)
 	return path
 
 
 @pytest.mark.parametrize("size", [0, -1], ids=["zero", "negative"])
 def test_a_chunk_of_no_rows_is_refused(_subtomo, size):
-	result = rxm.read(_subtomo, bundle=relion4_bundle())
+	result = cb.read(_subtomo, bundle=relion4_bundle())
 	particles = result["particles"]
 
 	with pytest.raises(ValueError, match="at least one row"):

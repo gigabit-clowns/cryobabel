@@ -4,17 +4,17 @@ import inspect
 from collections.abc import Iterable
 from importlib.metadata import version
 
-import rexlib_metadata
-from rexlib_metadata.abc import Reader
-from rexlib_metadata.convention import ConventionBundle
+import cryobabel
+from cryobabel.abc import Reader
+from cryobabel.convention import ConventionBundle
 
 
 def test_the_version_is_the_installed_distributions():
-	assert rexlib_metadata.__version__ == version("rexlib-metadata")
+	assert cryobabel.__version__ == version("cryobabel")
 
 
 def test_the_public_signature_resolves_at_runtime():
-	signature = inspect.signature(rexlib_metadata.read, eval_str=True)
+	signature = inspect.signature(cryobabel.read, eval_str=True)
 
 	assert signature.parameters["bundle"].annotation == (
 		ConventionBundle | Iterable[ConventionBundle] | None

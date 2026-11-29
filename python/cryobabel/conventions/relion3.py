@@ -15,15 +15,15 @@ from typing import TYPE_CHECKING
 import pyarrow as pa
 import pyarrow.compute as pc
 
-from rexlib_metadata.convention import ConventionBundle, ReadConvention
-from rexlib_metadata.conventions import relion
-from rexlib_metadata.conventions.relion import parsed
-from rexlib_metadata.conventions.settings import SettingGroup
+from cryobabel.convention import ConventionBundle, ReadConvention
+from cryobabel.conventions import relion
+from cryobabel.conventions.relion import parsed
+from cryobabel.conventions.settings import SettingGroup
 
 if TYPE_CHECKING:
 	import numpy as np
 
-	from rexlib_metadata.convention import ArrowColumn, RawSchema
+	from cryobabel.convention import ArrowColumn, RawSchema
 
 _SETTING = (
 	"_rlnVoltage",

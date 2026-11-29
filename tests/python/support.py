@@ -7,11 +7,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from rexlib_metadata import pose
-from rexlib_metadata.convention import ConventionBundle
-from rexlib_metadata.conventions.relion import Pose, relion4_bundle
-from rexlib_metadata.formats.star import StarReader
-from rexlib_metadata.registry import MetadataRegistry
+from cryobabel import pose
+from cryobabel.convention import ConventionBundle
+from cryobabel.conventions.relion import Pose, relion4_bundle
+from cryobabel.formats.star import StarReader
+from cryobabel.registry import MetadataRegistry
 
 FILES = Path(__file__).parent.parent / "files"
 STAR = FILES / "star"

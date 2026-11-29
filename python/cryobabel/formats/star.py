@@ -6,16 +6,16 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from rexlib_metadata._arrow import to_pyarrow_table, to_record_batches
-from rexlib_metadata._rexlib import (
+from cryobabel._arrow import to_pyarrow_table, to_record_batches
+from cryobabel._core import (
 	_star_read_chunks,
 	_star_read_headers,
 	_star_read_tables,
 	_star_stream,
 	_star_write,
 )
-from rexlib_metadata.abc import Reader, Writer
-from rexlib_metadata.convention import RawSchema, RawTable
+from cryobabel.abc import Reader, Writer
+from cryobabel.convention import RawSchema, RawTable
 
 if TYPE_CHECKING:
 	from collections.abc import Iterable, Iterator, Set

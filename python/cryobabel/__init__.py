@@ -7,30 +7,30 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 from typing import TYPE_CHECKING
 
-from rexlib_metadata._rexlib import version as _version
-from rexlib_metadata.abc import Reader, Writer
-from rexlib_metadata.canonical import SCHEMA
-from rexlib_metadata.convention import ConventionBundle
-from rexlib_metadata.conventions.cryosparc import cryosparc_bundle
-from rexlib_metadata.conventions.cryosparc_csv import cryosparc_csv_bundle
-from rexlib_metadata.conventions.frealign import frealign_bundle
-from rexlib_metadata.conventions.relion import relion4_bundle
-from rexlib_metadata.conventions.relion3 import relion3_bundle
-from rexlib_metadata.conventions.xmipp import HEADER, xmipp_bundle
-from rexlib_metadata.formats.cryosparc import CsReader
-from rexlib_metadata.formats.csv import CsvReader
-from rexlib_metadata.formats.par import ParReader
-from rexlib_metadata.formats.sqlite import SqliteReader, SqliteWriter
-from rexlib_metadata.formats.star import StarReader, StarWriter
-from rexlib_metadata.registry import MetadataRegistry, global_registry
-from rexlib_metadata.result import Chunk, RawResult, ReadResult
+from cryobabel._core import version as _version
+from cryobabel.abc import Reader, Writer
+from cryobabel.canonical import SCHEMA
+from cryobabel.convention import ConventionBundle
+from cryobabel.conventions.cryosparc import cryosparc_bundle
+from cryobabel.conventions.cryosparc_csv import cryosparc_csv_bundle
+from cryobabel.conventions.frealign import frealign_bundle
+from cryobabel.conventions.relion import relion4_bundle
+from cryobabel.conventions.relion3 import relion3_bundle
+from cryobabel.conventions.xmipp import HEADER, xmipp_bundle
+from cryobabel.formats.cryosparc import CsReader
+from cryobabel.formats.csv import CsvReader
+from cryobabel.formats.par import ParReader
+from cryobabel.formats.sqlite import SqliteReader, SqliteWriter
+from cryobabel.formats.star import StarReader, StarWriter
+from cryobabel.registry import MetadataRegistry, global_registry
+from cryobabel.result import Chunk, RawResult, ReadResult
 
 if TYPE_CHECKING:
 	import pandas as pd
 	import polars as pl
 	import pyarrow as pa
 
-	from rexlib_metadata.schema import Schema
+	from cryobabel.schema import Schema
 
 __version__: str = _version()
 
@@ -67,7 +67,7 @@ def new_registry(schema: Schema = SCHEMA) -> MetadataRegistry:
 	"""Return a registry of what ships, reading and writing `schema`.
 
 	What is registered on it, and the schema it fills, stay its own:
-	`rxm.read` and `rxm.write` go on as they were. A schema of your own
+	`cb.read` and `cb.write` go on as they were. A schema of your own
 	keeps the canonical tables you build on and adds what your lab needs.
 	"""
 	registry = MetadataRegistry(schema)

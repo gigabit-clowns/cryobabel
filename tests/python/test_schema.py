@@ -3,7 +3,7 @@
 import pyarrow as pa
 import pytest
 
-from rexlib_metadata.schema import (
+from cryobabel.schema import (
 	ColumnDescriptor,
 	Schema,
 	SchemaTrait,

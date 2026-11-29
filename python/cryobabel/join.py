@@ -12,7 +12,7 @@ import pyarrow.compute as pc
 if TYPE_CHECKING:
 	from collections.abc import Iterable
 
-	from rexlib_metadata.schema import Relation
+	from cryobabel.schema import Relation
 
 
 def joined(table: pa.Table, related: pa.Table, key: str) -> pa.Table:

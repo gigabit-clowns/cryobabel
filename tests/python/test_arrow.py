@@ -6,13 +6,13 @@ import polars as pl
 import pyarrow as pa
 import pytest
 
-from rexlib_metadata._arrow import (
+from cryobabel._arrow import (
 	ArrowArrayExportable,
 	as_arrow_table,
 	to_pandas,
 	to_pyarrow_table,
 )
-from rexlib_metadata._rexlib import _star_read_chunks, _star_read_tables
+from cryobabel._core import _star_read_chunks, _star_read_tables
 
 from .support import STAR
 

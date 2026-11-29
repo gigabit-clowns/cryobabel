@@ -179,7 +179,7 @@ jobs:
         run: .venv/bin/maturin develop
 
       - name: Measure the Python tests
-        run: .venv/bin/pytest tests/python --cov=rexlib_metadata --cov-report=xml:coverage/python.xml
+        run: .venv/bin/pytest tests/python --cov=cryobabel --cov-report=xml:coverage/python.xml
 
       - name: Keep the reports
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

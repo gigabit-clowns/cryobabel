@@ -31,7 +31,7 @@ from typing import TYPE_CHECKING
 import starfile
 import starfile_rs
 
-import rexlib_metadata as rxm
+import cryobabel as cb
 from benchmarks.generate import write
 from scripts.chart import DARK, GIB, LIGHT, SECONDS, Bar, Measure, svg
 from scripts.memory import peak_bytes
@@ -43,15 +43,15 @@ if TYPE_CHECKING:
 
 
 def _read_ours_raw(path: Path) -> object:
-	return rxm.read(str(path)).raw["particles"].to_pandas()
+	return cb.read(str(path)).raw["particles"].to_pandas()
 
 
 def _read_ours_canonical(path: Path) -> object:
-	return rxm.read(str(path))["particles"].to_pandas()
+	return cb.read(str(path))["particles"].to_pandas()
 
 
 def _read_ours_chunks(path: Path) -> object:
-	for chunk in rxm.read(str(path))["particles"].chunks(100_000):
+	for chunk in cb.read(str(path))["particles"].chunks(100_000):
 		chunk.to_pandas()
 	return None
 
@@ -69,13 +69,13 @@ def _reading(read: Callable[[Path], object]) -> Callable[[Path, Path], Action]:
 
 
 def _write_ours_raw(path: Path, out: Path) -> Action:
-	raw = rxm.read(str(path)).raw
+	raw = cb.read(str(path)).raw
 	raw.tables()
 	return lambda: raw.write(str(out))
 
 
 def _write_ours_canonical(path: Path, out: Path) -> Action:
-	result = rxm.read(str(path))
+	result = cb.read(str(path))
 	return lambda: result.write(str(out))
 
 
@@ -96,16 +96,16 @@ def _write_starfile_rs(path: Path, out: Path) -> Action:
 
 
 READS: dict[str, Callable[[Path, Path], Action]] = {
-	"rexlib-metadata, raw (all text)": _reading(_read_ours_raw),
-	"rexlib-metadata, canonical": _reading(_read_ours_canonical),
-	"rexlib-metadata, chunks of 100k": _reading(_read_ours_chunks),
+	"cryobabel, raw (all text)": _reading(_read_ours_raw),
+	"cryobabel, canonical": _reading(_read_ours_canonical),
+	"cryobabel, chunks of 100k": _reading(_read_ours_chunks),
 	"starfile": _reading(_read_starfile),
 	"starfile-rs": _reading(_read_starfile_rs),
 }
 
 WRITES: dict[str, Callable[[Path, Path], Action]] = {
-	"rexlib-metadata, raw (as read)": _write_ours_raw,
-	"rexlib-metadata, canonical (rereads)": _write_ours_canonical,
+	"cryobabel, raw (as read)": _write_ours_raw,
+	"cryobabel, canonical (rereads)": _write_ours_canonical,
 	"starfile-rs, as read": _write_starfile_rs_as_read,
 	"starfile-rs, from pandas": _write_starfile_rs,
 	"starfile, from pandas": _write_starfile,
@@ -133,7 +133,7 @@ def time_each(kind: str, path: Path, repeat: int) -> list[Bar]:
 	bars = []
 	for name, prepare in OPERATIONS[kind].items():
 		seconds = best_of(prepare(path, path.with_name("out.star")), repeat)
-		bars.append(Bar(name, seconds, name.startswith("rexlib")))
+		bars.append(Bar(name, seconds, name.startswith("cryobabel")))
 		print(f"| {name} | {seconds:.2f} |")
 	return bars
 
@@ -152,7 +152,7 @@ def peak_of_each(kind: str, path: Path, _: int) -> list[Bar]:
 			cwd=ROOT,
 		)
 		gib = int(child.stdout) / 2**30
-		bars.append(Bar(name, gib, name.startswith("rexlib")))
+		bars.append(Bar(name, gib, name.startswith("cryobabel")))
 		print(f"| {name} | {gib:.2f} |")
 	return bars
 

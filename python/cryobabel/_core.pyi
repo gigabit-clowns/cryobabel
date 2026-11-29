@@ -3,7 +3,7 @@
 from collections.abc import Iterator, Sequence
 from types import TracebackType
 
-from rexlib_metadata._arrow import ArrowArrayExportable
+from cryobabel._arrow import ArrowArrayExportable
 
 def version() -> str: ...
 def _star_read_tables(

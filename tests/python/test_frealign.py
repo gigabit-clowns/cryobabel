@@ -2,9 +2,9 @@
 
 import pytest
 
-import rexlib_metadata as rxm
-from rexlib_metadata import pose
-from rexlib_metadata.conventions.frealign import frealign_bundle
+import cryobabel as cb
+from cryobabel import pose
+from cryobabel.conventions.frealign import frealign_bundle
 
 from .support import PAR, assert_same
 
@@ -13,16 +13,16 @@ _STACK = "particles.mrcs"
 
 @pytest.fixture
 def _raw():
-	return rxm.read(str(PAR)).raw.to_pandas()
+	return cb.read(str(PAR)).raw.to_pandas()
 
 
 def _particles():
 	bundle = frealign_bundle(stack=_STACK)
-	return rxm.read(str(PAR), bundle=bundle)["particles"]
+	return cb.read(str(PAR), bundle=bundle)["particles"]
 
 
 def test_a_par_read_without_a_stack_asks_for_one():
-	view = rxm.read(str(PAR))["particles"]
+	view = cb.read(str(PAR))["particles"]
 
 	with pytest.raises(ValueError, match=r"frealign_bundle\(stack=\.\.\.\)"):
 		view.to_pandas()
@@ -73,9 +73,9 @@ def test_the_defocus_is_df1_df2_and_angast(_raw):
 
 def test_a_par_file_converts_to_relion(tmp_path):
 	out = tmp_path / "out.star"
-	source = rxm.read(str(PAR), bundle=frealign_bundle(stack=_STACK))
+	source = cb.read(str(PAR), bundle=frealign_bundle(stack=_STACK))
 
 	source.write(str(out))
 
-	again = rxm.read(str(out))["particles"].to_pandas()
+	again = cb.read(str(out))["particles"].to_pandas()
 	assert_same(again, source["particles"].to_pandas())

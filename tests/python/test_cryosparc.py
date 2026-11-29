@@ -5,10 +5,10 @@ import numpy as np
 import pyarrow as pa
 import pytest
 
-import rexlib_metadata as rxm
-from rexlib_metadata import pose
-from rexlib_metadata.conventions.cryosparc import Pose
-from rexlib_metadata.formats.cryosparc import CsReader
+import cryobabel as cb
+from cryobabel import pose
+from cryobabel.conventions.cryosparc import Pose
+from cryobabel.formats.cryosparc import CsReader
 
 from .support import CS, assert_same, relion_matrix, rodrigues
 
@@ -39,7 +39,7 @@ def test_a_cs_file_reads_a_chunk_at_a_time(_raw):
 
 
 def test_the_particles_come_back_canonical(_raw):
-	df = rxm.read(str(CS))["particles"].to_pandas()
+	df = cb.read(str(CS))["particles"].to_pandas()
 
 	paths = [p.decode().removeprefix(">") for p in _raw["blob/path"]]
 	assert df["image_path"].tolist() == paths
@@ -50,7 +50,7 @@ def test_the_particles_come_back_canonical(_raw):
 
 
 def test_a_pose_becomes_the_transpose_of_its_rotation(_raw):
-	df = rxm.read(str(CS))["particles"].to_pandas()
+	df = cb.read(str(CS))["particles"].to_pandas()
 
 	rotations = pose.matrices(df["transform"])[:, :, :3]
 
@@ -93,7 +93,7 @@ def test_a_pose_comes_back_the_same_whatever_rows_it_is_read_with():
 
 
 def test_a_shift_comes_back_in_angstrom(_raw):
-	df = rxm.read(str(CS))["particles"].to_pandas()
+	df = cb.read(str(CS))["particles"].to_pandas()
 
 	_, origin = pose.relion(df["transform"])
 	size = _raw["alignments3D/psize_A"].astype(float)
@@ -103,7 +103,7 @@ def test_a_shift_comes_back_in_angstrom(_raw):
 
 
 def test_the_optics_are_one_row_per_exposure_group_counted_from_one(_raw):
-	result = rxm.read(str(CS))
+	result = cb.read(str(CS))
 
 	optics = result["optics"].to_pandas()
 
@@ -119,12 +119,12 @@ def test_the_optics_are_one_row_per_exposure_group_counted_from_one(_raw):
 
 
 def test_a_cs_file_converts_to_relion(tmp_path):
-	source = rxm.read(str(CS))
+	source = cb.read(str(CS))
 	out = str(tmp_path / "out.star")
 
 	source.write(out)
 
-	again = rxm.read(out)
+	again = cb.read(out)
 	assert again.raw.names == ("optics", "particles")
 	for name in source.names:
 		assert_same(again[name].to_pandas(), source[name].to_pandas())
@@ -139,7 +139,7 @@ def test_a_cs_file_converts_to_relion(tmp_path):
 	],
 )
 def test_a_cs_file_reads_in_chunks_as_it_reads_whole(view):
-	table = view(rxm.read(str(CS)))
+	table = view(cb.read(str(CS)))
 
 	chunks = [chunk.to_arrow() for chunk in table.chunks(3)]
 
@@ -237,7 +237,7 @@ def test_a_cs_file_reads_only_the_fields_named(_raw):
 
 
 def test_a_particles_ctf_comes_back_in_angstrom_and_degrees(_raw):
-	df = rxm.read(str(CS))["particles"].to_pandas()
+	df = cb.read(str(CS))["particles"].to_pandas()
 
 	assert df["defocus_u"].tolist() == pytest.approx(
 		_raw["ctf/df1_A"].astype(float).tolist()

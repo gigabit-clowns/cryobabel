@@ -16,15 +16,15 @@ from typing import TYPE_CHECKING
 import pyarrow as pa
 import pyarrow.compute as pc
 
-from rexlib_metadata import pose
-from rexlib_metadata.convention import ConventionBundle, ReadConvention
-from rexlib_metadata.conventions.cryosparc import degrees, rotations
-from rexlib_metadata.conventions.settings import SettingGroup
+from cryobabel import pose
+from cryobabel.convention import ConventionBundle, ReadConvention
+from cryobabel.conventions.cryosparc import degrees, rotations
+from cryobabel.conventions.settings import SettingGroup
 
 if TYPE_CHECKING:
 	import numpy as np
 
-	from rexlib_metadata.convention import ArrowColumn, RawSchema
+	from cryobabel.convention import ArrowColumn, RawSchema
 
 _ROTATION = tuple(f"alignments.model.r.{axis}" for axis in range(3))
 _SHIFT = ("alignments.model.t.0", "alignments.model.t.1")

@@ -1,7 +1,7 @@
 # The canonical form
 
 The columns a file is read into, whatever wrote it. Code:
-`python/rexlib_metadata/canonical.py`. A value means the same in every row of
+`python/cryobabel/canonical.py`. A value means the same in every row of
 every file: the unit is fixed and declared on the column, not in its name, and
 no name carries a dialect (`rln`, `cs`, `xmipp`).
 
@@ -27,7 +27,7 @@ particle's frame into the reference's: Scipion's projection alignment, with
 `t` in Ångström rather than pixels. `R` is the transpose of the matrix `A`
 Relion builds from its ZYZ angles, and `t = R · origin`. A 2D alignment is a
 turn about z with no z shift. pandas holds it as `pd.ArrowDtype`, not as
-one object per row. `rexlib_metadata.pose` converts it:
+one object per row. `cryobabel.pose` converts it:
 
 | Function | Gives |
 |---|---|

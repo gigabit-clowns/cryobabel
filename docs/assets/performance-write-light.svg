@@ -16,13 +16,13 @@
 <text x="627.0" y="320.0" fill="#898781" font-size="12" font-weight="400" text-anchor="middle" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">250</text>
 <line x1="690.0" y1="86" x2="690.0" y2="302.0" stroke="#e1e0d9" stroke-width="1"/>
 <text x="690.0" y="320.0" fill="#898781" font-size="12" font-weight="400" text-anchor="middle" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">300</text>
-<text x="300.0" y="108.5" fill="#0b0b0b" font-size="14" font-weight="600" text-anchor="end" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">rexlib-metadata, raw (as read)</text>
+<text x="300.0" y="108.5" fill="#0b0b0b" font-size="14" font-weight="600" text-anchor="end" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">cryobabel, raw (as read)</text>
 <path d="M312.0,92.0 H315.0 Q318.0,92.0 318.0,95.0 V113.0 Q318.0,116.0 315.0,116.0 H312.0 Z" fill="#2a78d6"/>
 <text x="326.0" y="108.5" fill="#52514e" font-size="13" font-weight="400" text-anchor="start" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">4.72 s</text>
 <text x="300.0" y="152.5" fill="#0b0b0b" font-size="14" font-weight="400" text-anchor="end" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">starfile-rs, as read</text>
 <path d="M312.0,136.0 H327.9 Q331.9,136.0 331.9,140.0 V156.0 Q331.9,160.0 327.9,160.0 H312.0 Z" fill="#8a8880"/>
 <text x="339.9" y="152.5" fill="#52514e" font-size="13" font-weight="400" text-anchor="start" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">15.78 s</text>
-<text x="300.0" y="196.5" fill="#0b0b0b" font-size="14" font-weight="600" text-anchor="end" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">rexlib-metadata, canonical (rereads)</text>
+<text x="300.0" y="196.5" fill="#0b0b0b" font-size="14" font-weight="600" text-anchor="end" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">cryobabel, canonical (rereads)</text>
 <path d="M312.0,180.0 H351.1 Q355.1,180.0 355.1,184.0 V200.0 Q355.1,204.0 351.1,204.0 H312.0 Z" fill="#2a78d6"/>
 <text x="363.1" y="196.5" fill="#52514e" font-size="13" font-weight="400" text-anchor="start" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">34.21 s</text>
 <text x="300.0" y="240.5" fill="#0b0b0b" font-size="14" font-weight="400" text-anchor="end" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">starfile-rs, from pandas</text>

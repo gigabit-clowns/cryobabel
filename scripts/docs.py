@@ -24,27 +24,27 @@ import pdoc.render
 from pdoc.render_helpers import to_html
 from pygments.formatters import HtmlFormatter
 
-import rexlib_metadata as rxm
+import cryobabel as cb
 
 ROOT = Path(__file__).resolve().parent.parent
 MODULES = (
-	"rexlib_metadata",
-	"rexlib_metadata.abc",
-	"rexlib_metadata.canonical",
-	"rexlib_metadata.convention",
-	"rexlib_metadata.conventions",
-	"rexlib_metadata.formats",
-	"rexlib_metadata.pose",
-	"rexlib_metadata.registry",
-	"rexlib_metadata.result",
-	"rexlib_metadata.schema",
+	"cryobabel",
+	"cryobabel.abc",
+	"cryobabel.canonical",
+	"cryobabel.convention",
+	"cryobabel.conventions",
+	"cryobabel.formats",
+	"cryobabel.pose",
+	"cryobabel.registry",
+	"cryobabel.result",
+	"cryobabel.schema",
 )
-SOURCE = "https://github.com/gigabit-clowns/rexlib-metadata/blob/main/"
+SOURCE = "https://github.com/gigabit-clowns/cryobabel/blob/main/"
 _REDIRECT = """<!doctype html>
 <meta charset="utf-8">
 <meta http-equiv="refresh" content="0; url=python/">
 <link rel="canonical" href="python/">
-<a href="python/">rexlib-metadata</a>
+<a href="python/">cryobabel</a>
 """
 _LOCAL_LINK = re.compile(r"\]\((?!https?://|#|docs/assets/)([^)]+)\)")
 _BADGES = re.compile(
@@ -73,7 +73,7 @@ def build(site: Path) -> None:
 	)
 	pdoc.render.env.globals.update(
 		root=MODULES[0],
-		version=rxm.__version__,
+		version=cb.__version__,
 		readme=readme(),
 		dark_code=HtmlFormatter(style="github-dark").get_style_defs(
 			':root[data-theme="dark"] .pdoc-code'

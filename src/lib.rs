@@ -60,7 +60,7 @@ fn star_read_chunks(
 	})
 }
 
-#[pyclass(module = "rexlib_metadata._rexlib")]
+#[pyclass(module = "cryobabel._core")]
 struct StarChunks {
 	chunks: Option<star::Chunks>,
 }
@@ -121,7 +121,7 @@ fn star_stream(py: Python<'_>, path: &str, header: Option<&str>) -> PyResult<Sta
 	})
 }
 
-#[pyclass(module = "rexlib_metadata._rexlib")]
+#[pyclass(module = "cryobabel._core")]
 struct StarStream {
 	stream: Option<star::writer::Stream>,
 }
@@ -203,8 +203,8 @@ fn to_python_error(error: Error) -> PyErr {
 	}
 }
 
-#[pymodule(name = "_rexlib")]
-fn rexlib(m: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pymodule(name = "_core")]
+fn cryobabel(m: &Bound<'_, PyModule>) -> PyResult<()> {
 	m.add_function(wrap_pyfunction!(version, m)?)?;
 	m.add_function(wrap_pyfunction!(star_read_tables, m)?)?;
 	m.add_function(wrap_pyfunction!(star_read_chunks, m)?)?;
