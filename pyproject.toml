@@ -24,7 +24,7 @@ classifiers = [
     "Programming Language :: Rust",
     "Typing :: Typed",
 ]
-dependencies = ["pyarrow>=16,<=26.0.1", "numpy>=2.0,<=2.5.4"]
+dependencies = ["pyarrow>=16,<=26.0.1", "numpy>=2.0,<=2.5.5"]
 
 [project.optional-dependencies]
 pandas = [
@@ -42,7 +42,7 @@ test = [
     "polars==2.1.0; python_version >= '3.11'",
     "numpy==2.2.6; python_version == '3.10'",
     "numpy==2.4.6; python_version == '3.11'",
-    "numpy==2.5.4; python_version >= '3.12'",
+    "numpy==2.5.5; python_version >= '3.12'",
 ]
 develop = [
     "maturin==1.16.0",
@@ -56,7 +56,7 @@ lint = [
     "pyarrow-stubs==20.0.0.20260819",
     "pandas-stubs==3.1.0.261029",
     "polars==2.1.0",
-    "numpy==2.5.4",
+    "numpy==2.5.5",
 ]
 sdist = ["build==1.6.1"]
 docs = [
