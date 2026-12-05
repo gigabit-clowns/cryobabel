@@ -160,26 +160,25 @@ jobs:
         with:
           tool: cargo-llvm-cov@0.9.1
 
-      - name: Measure the Rust tests
-        run: |
-          mkdir -p coverage
-          cargo llvm-cov --locked --lcov --output-path coverage/rust.lcov
-
-      - name: Report clippy's findings
-        run: cargo clippy --locked --all-targets --message-format=json > coverage/clippy.json
-
       - name: Install the tests' dependencies
         run: |
           python -m venv .venv
           .venv/bin/python -m pip install --only-binary :all: --group coverage
 
-      - name: Install the package, editable
+      - name: Measure the Rust and Python tests, Rust through both
         env:
           VIRTUAL_ENV: ${{ github.workspace }}/.venv
-        run: .venv/bin/maturin develop
+        run: |
+          mkdir -p coverage
+          source <(cargo llvm-cov show-env --sh)
+          cargo llvm-cov clean --workspace
+          cargo test --locked
+          .venv/bin/maturin develop
+          .venv/bin/pytest tests/python --cov=cryobabel --cov-report=xml:coverage/python.xml
+          cargo llvm-cov report --lcov --output-path coverage/rust.lcov
 
-      - name: Measure the Python tests
-        run: .venv/bin/pytest tests/python --cov=cryobabel --cov-report=xml:coverage/python.xml
+      - name: Report clippy's findings
+        run: cargo clippy --locked --all-targets --message-format=json > coverage/clippy.json
 
       - name: Keep the reports
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
