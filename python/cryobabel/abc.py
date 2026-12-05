@@ -53,22 +53,29 @@ class Reader(ABC):
 		]
 
 	def read_chunks(
-		self, path: str, size: int, columns: Set[str] | None = None
+		self,
+		path: str,
+		size: int,
+		columns: Set[str] | None = None,
+		through: int | None = None,
 	) -> Iterator[tuple[int, RawTable]]:
 		"""Read the file at `path` `size` rows at a time.
 
 		Each chunk comes with the ordinal of the table it belongs to, which
 		is what tells two tables of one name apart. A table of no rows is
 		one empty chunk. `columns` is raw names, as the file spells them, or
-		None for all of them. This reads the whole file and slices it; a
-		reader that can stream overrides it.
+		None for all of them. `through`, when given, is the ordinal of the
+		last table wanted: a reader of several tables stops once it is read,
+		reading nothing of the next. This reads the whole file and slices
+		it; a reader that can stream overrides it.
 		"""
 		tables = (
 			self.read_tables(path)
 			if columns is None
 			else self.read_tables_keeping(path, columns)
 		)
-		for ordinal, table in enumerate(tables):
+		last = len(tables) if through is None else through + 1
+		for ordinal, table in enumerate(tables[:last]):
 			for piece in _sliced(table.table, size):
 				yield ordinal, RawTable.of(table.schema.table_name, piece)
 

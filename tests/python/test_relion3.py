@@ -155,9 +155,9 @@ class _Recording(StarReader):
 	def __init__(self):
 		self.asked = []
 
-	def read_chunks(self, path, size, columns=None):
+	def read_chunks(self, path, size, columns=None, through=None):
 		self.asked.append(None if columns is None else set(columns))
-		return super().read_chunks(path, size, columns)
+		return super().read_chunks(path, size, columns, through)
 
 
 def test_the_groups_are_gathered_from_their_columns_alone():

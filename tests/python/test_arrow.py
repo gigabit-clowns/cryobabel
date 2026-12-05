@@ -9,6 +9,7 @@ import pytest
 from cryobabel._arrow import (
 	ArrowArrayExportable,
 	as_arrow_table,
+	columns_to_pyarrow,
 	to_pandas,
 	to_pyarrow_table,
 )
@@ -40,9 +41,32 @@ def test_chunks_cross_over_a_few_rows_at_a_time():
 	chunks = list(_star_read_chunks(str(ONE_LOOP), 10))
 
 	assert [name for name, _, _ in chunks] == ["particles", "particles"]
-	rows = [to_pyarrow_table([c]).num_rows for _, _, c in chunks]
+	rows = [columns_to_pyarrow(c).num_rows for _, _, c in chunks]
 	assert rows == [10, ONE_LOOP_ROWS - 10]
-	assert all(isinstance(c, ArrowArrayExportable) for _, _, c in chunks)
+	assert all(
+		isinstance(column, ArrowArrayExportable)
+		for _, _, columns in chunks
+		for column in columns
+	)
+
+
+def test_each_column_of_a_chunk_crosses_over_apart():
+	((_, _, columns),) = _star_read_chunks(str(ONE_LOOP), ONE_LOOP_ROWS)
+
+	widths = [pa.record_batch(column).num_columns for column in columns]
+
+	assert widths == [1] * len(columns)
+	assert columns_to_pyarrow(columns).equals(
+		to_pyarrow_table(_star_read_tables(str(ONE_LOOP))[0][1])
+	)
+
+
+def test_a_chunk_of_no_columns_keeps_its_rows():
+	((_, _, columns),) = _star_read_chunks(str(ONE_LOOP), ONE_LOOP_ROWS, set())
+
+	table = columns_to_pyarrow(columns)
+
+	assert (table.num_columns, table.num_rows) == (0, ONE_LOOP_ROWS)
 
 
 def test_every_chunk_says_which_block_it_came_from():
@@ -52,11 +76,11 @@ def test_every_chunk_says_which_block_it_came_from():
 
 
 def test_chunks_carry_only_the_columns_asked_for():
-	((_, _, chunk),) = _star_read_chunks(
+	((_, _, columns),) = _star_read_chunks(
 		str(ONE_LOOP), ONE_LOOP_ROWS, {"_rlnAngleTilt"}
 	)
 
-	assert to_pyarrow_table([chunk]).column_names == ["_rlnAngleTilt"]
+	assert columns_to_pyarrow(columns).column_names == ["_rlnAngleTilt"]
 
 
 def test_chunks_that_ran_out_stay_out():

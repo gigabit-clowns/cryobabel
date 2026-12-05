@@ -6,7 +6,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from cryobabel._arrow import to_pyarrow_table, to_record_batches
+from cryobabel._arrow import (
+	columns_to_pyarrow,
+	to_pyarrow_table,
+	to_record_batches,
+)
 from cryobabel._core import (
 	_star_read_chunks,
 	_star_read_headers,
@@ -48,14 +52,18 @@ class StarReader(Reader):
 		]
 
 	def read_chunks(
-		self, path: str, size: int, columns: Set[str] | None = None
+		self,
+		path: str,
+		size: int,
+		columns: Set[str] | None = None,
+		through: int | None = None,
 	) -> Iterator[tuple[int, RawTable]]:
 		"""Read the blocks of `path` `size` rows at a time, as asked for."""
 		kept = None if columns is None else set(columns)
-		chunks = _star_read_chunks(path, size, kept)
+		chunks = _star_read_chunks(path, size, kept, through)
 		try:
-			for name, ordinal, batch in chunks:
-				yield ordinal, RawTable.of(name, to_pyarrow_table([batch]))
+			for name, ordinal, crossed in chunks:
+				yield ordinal, RawTable.of(name, columns_to_pyarrow(crossed))
 		finally:
 			del chunks
 

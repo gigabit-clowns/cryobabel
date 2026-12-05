@@ -66,6 +66,11 @@ impl ArrowSink {
 		self.chunks.pop_front()
 	}
 
+	/// How many blocks have been read to their end.
+	pub(crate) fn closed(&self) -> usize {
+		self.blocks - usize::from(self.block.is_some())
+	}
+
 	#[cfg(test)]
 	pub(crate) fn with_byte_limit(mut self, byte_limit: usize) -> Self {
 		self.byte_limit = byte_limit;
@@ -190,6 +195,17 @@ fn record_batch(
 	Ok(RecordBatch::try_new_with_options(schema, arrays, &options)?)
 }
 
+/// `batch` as one batch per column, each crossing into Python owning its
+/// memory alone; a batch of no columns stays whole, carrying its rows.
+pub(crate) fn apart(batch: &RecordBatch) -> Result<Vec<RecordBatch>, Error> {
+	if batch.num_columns() == 0 {
+		return Ok(vec![batch.clone()]);
+	}
+	(0..batch.num_columns())
+		.map(|at| Ok(batch.project(&[at])?))
+		.collect()
+}
+
 #[cfg(test)]
 pub(crate) fn single(tables: Vec<Table>) -> Vec<(String, RecordBatch)> {
 	tables
@@ -275,6 +291,42 @@ mod tests {
 
 	fn names(of: &[&str]) -> Vec<String> {
 		of.iter().map(std::string::ToString::to_string).collect()
+	}
+
+	#[test]
+	fn a_batch_apart_is_one_batch_per_column_in_order() {
+		let rows = make_rows(&[&["1", "a"], &["2", "b"], &["3", "c"]]);
+		let batch = build_record_batch(&names(&["x", "name"]), &rows).unwrap();
+
+		let columns = apart(&batch).unwrap();
+
+		let shapes: Vec<_> = columns
+			.iter()
+			.map(|one| {
+				(
+					one.schema().field(0).name().clone(),
+					one.num_columns(),
+					one.num_rows(),
+				)
+			})
+			.collect();
+		assert_eq!(
+			shapes,
+			[("x".to_string(), 1, 3), ("name".to_string(), 1, 3)]
+		);
+		assert_eq!(columns[1].column(0).as_string::<i32>().value(2), "c");
+	}
+
+	#[test]
+	fn a_batch_of_no_columns_apart_keeps_its_rows() {
+		let options = RecordBatchOptions::new().with_row_count(Some(4));
+		let batch =
+			RecordBatch::try_new_with_options(Arc::new(Schema::empty()), vec![], &options).unwrap();
+
+		let columns = apart(&batch).unwrap();
+
+		assert_eq!(columns.len(), 1);
+		assert_eq!((columns[0].num_columns(), columns[0].num_rows()), (0, 4));
 	}
 
 	#[test]

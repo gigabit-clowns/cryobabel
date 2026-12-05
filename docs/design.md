@@ -34,7 +34,10 @@ sits under both.
   Named cryobabel after Open Babel, chemistry's format translator.
 - **Arrow is the canonical form**: `arrow-rs` in Rust, the C Data Interface
   across the boundary. pandas and polars are extras, imported only by
-  `to_pandas()` / `to_polars()`.
+  `to_pandas()` / `to_polars()`. A streamed chunk crosses a column at a
+  time: pyarrow frees an imported batch only when all of its columns are
+  gone, and a canonical column passed through unchanged would otherwise
+  keep the whole chunk's text alive.
 - **A reader never infers a type.** STAR and XMD arrive as `Utf8`; SQLite
   is transcribed as it declares. Typing is the schema's, conversion
   the convention's.
@@ -152,8 +155,8 @@ class Reader(ABC):
     def read_tables(self, path: str) -> list[RawTable]: ...            # abstract
     def read_schemas(self, path: str) -> list[RawSchema]: ...
     def read_tables_keeping(self, path: str, columns: Set[str]) -> list[RawTable]: ...
-    def read_chunks(self, path: str, size: int, columns: Set[str] | None = None
-                    ) -> Iterator[tuple[int, RawTable]]: ...
+    def read_chunks(self, path: str, size: int, columns: Set[str] | None = None,
+                    through: int | None = None) -> Iterator[tuple[int, RawTable]]: ...
 
 class Writer(ABC):
     def write_tables(self, path: str, tables: Iterable[RawTable]) -> None: ...  # abstract
@@ -165,7 +168,9 @@ dropping or slicing; a reader that can do better overrides them, as
 `StarReader` and `SqliteReader` do. `columns` is raw names and
 may name columns the file lacks. Each chunk carries its table's ordinal,
 which tells two tables of one name apart; a table of no rows is one empty
-chunk. `write_chunks` takes chunks in that shape and defaults to gathering
+chunk. `through` is the ordinal of the last table wanted: a reader of
+several tables stops once it is read, since a stream cannot tell its last
+chunk from the next table's without parsing it. `write_chunks` takes chunks in that shape and defaults to gathering
 them into `write_tables`; `StarWriter` streams them.
 
 ### The read engine
@@ -205,11 +210,13 @@ them into `write_tables`; `StarWriter` streams them.
 A convention whose value for a row depends on the other rows (Relion 3.0's
 optics group, numbered as first held) overrides `in_context`: it gathers
 what it needs from the whole raw table and returns a convention holding it.
-A whole read gives it the table; a chunked read or write first passes over
-the block reading only that convention's `source_columns`, in memory bound
-by what it keeps, and binds it once (`in_context` in `engine.py`). The
-default reads nothing. A table others point at is built a chunk at a time,
-collapsed by key all along, before its first chunk is handed out.
+A read or a write first passes over the block reading only that
+convention's `source_columns`, in memory bound by what it keeps, and binds
+it once (`in_context` in `engine.py`). The default reads nothing. A whole
+read is built from the same chunks as `chunks()` and put together, so the
+text of the file is never held beside the typed table. A table others
+point at is built a chunk at a time, collapsed by key all along, before its
+first chunk is handed out.
 
 A narrowed read (`columns=`) keeps a set of raw names computed from the
 conventions alone, before the file is opened (`source_columns` in

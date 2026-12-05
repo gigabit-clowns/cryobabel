@@ -106,14 +106,21 @@ class RawResult:
 		return self._own(self._reader.read_tables(self._path))
 
 	def _chunks(
-		self, size: int, columns: Set[str] | None = None
+		self,
+		size: int,
+		columns: Set[str] | None = None,
+		through: int | None = None,
 	) -> Iterator[tuple[int, RawTable]]:
-		"""Read the file `size` rows at a time, as its reader streams it."""
+		"""Read the file `size` rows at a time, as its reader streams it.
+
+		`through` is the ordinal of the last table wanted; a result over
+		one table wants only its own.
+		"""
 		_check_size(size)
-		chunks = self._reader.read_chunks(self._path, size, columns)
 		if self._ordinal is None:
-			return chunks
+			return self._reader.read_chunks(self._path, size, columns, through)
 		mine = self._ordinal
+		chunks = self._reader.read_chunks(self._path, size, columns, mine)
 		before = takewhile(lambda chunk: chunk[0] <= mine, chunks)
 		return ((0, raw) for at, raw in before if at == mine)
 
@@ -126,10 +133,6 @@ class RawResult:
 		else:
 			found = [table.schema for table in self._tables]
 		return narrowed_all(tuple(found), columns)
-
-	def _read_keeping(self, columns: Set[str]) -> tuple[RawTable, ...]:
-		"""Read the file again, keeping only the raw `columns` of it."""
-		return self._own(self._reader.read_tables_keeping(self._path, columns))
 
 	def write(self, path: str, *, writer: Writer | None = None) -> None:
 		"""Write the tables this result holds to `path`, as they are.
@@ -410,23 +413,6 @@ class ReadResult:
 			if relation.related in chosen
 		)
 
-	def _related(
-		self,
-		raw_tables: tuple[RawTable, ...],
-		name: str,
-		chosen: dict[str, int],
-	) -> tuple[tuple[Relation, pa.Table], ...]:
-		return tuple(
-			(
-				relation,
-				self._source.filled(
-					(raw_tables[chosen[relation.related]],), relation.related
-				),
-			)
-			for relation in self._schema.relations_of(name)
-			if relation.related in chosen
-		)
-
 	def _shown(self, table: pa.Table, name: str) -> pa.Table:
 		if self._columns is None:
 			return table
@@ -542,12 +528,6 @@ class ReadResult:
 			return table
 		return merged(table, own_updates(frame, table, self._schema, edit.name))
 
-	def _raw_tables(self) -> tuple[RawTable, ...]:
-		columns = self._raw_columns()
-		if columns is None:
-			return self._raw._reread()
-		return self._raw._read_keeping(columns)
-
 	def _names(self, raw: Sequence[RawSchema]) -> tuple[str, ...]:
 		filled = produced_tables(raw, self._bundles, self._schema)
 		if self._table is not None:
@@ -565,21 +545,19 @@ class ReadResult:
 		"""Read the one table shown, from the block a full read would take.
 
 		The choice is made on the file's whole schemas, so that `columns=`
-		changes what is read and never where it is read from.
+		changes what is read and never where it is read from. The table is
+		built a raw chunk at a time, as `chunks` builds it, so the file's
+		text is never held whole beside it.
 		"""
-		raw_tables = self._raw_tables()
-		found = (
-			tuple(raw.schema for raw in raw_tables)
-			if self._columns is None
-			else self._raw._schemas()
-		)
+		found = self._raw._schemas()
 		name = self._one_name(found)
-		chosen = self._source.assigned(found)
-		at = chosen.get(name)
-		filling = raw_tables if at is None else (raw_tables[at],)
-		table = self._source.filled(filling, name)
+		pointed_at = bool(self._schema.related_to(name))
+		pieces = self._canonical_chunks(
+			self._schema[name], found, self._source.rows, pointed_at
+		)
+		table = pa.concat_tables(pieces)
 		if self._joined:
-			table = joined_all(table, self._related(raw_tables, name, chosen))
+			table = joined_all(table, self._related_whole(name, found))
 		return self._shown(self._edited(table, name), name)
 
 	def _one_name(self, raw: Sequence[RawSchema]) -> str:

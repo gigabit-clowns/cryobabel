@@ -100,7 +100,9 @@ def block_chunks(
 	raw: RawResult, size: int, at: int, columns: Set[str] | None
 ) -> Iterator[RawTable]:
 	"""Yield raw table `at` a chunk at a time, reading no block after it."""
-	chunks = takewhile(lambda chunk: chunk[0] <= at, raw._chunks(size, columns))
+	chunks = takewhile(
+		lambda chunk: chunk[0] <= at, raw._chunks(size, columns, at)
+	)
 	yield from (chunk for ordinal, chunk in chunks if ordinal == at)
 
 

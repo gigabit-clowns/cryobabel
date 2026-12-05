@@ -45,7 +45,11 @@ class ParReader(Reader):
 		return [_table(path, columns)]
 
 	def read_chunks(
-		self, path: str, size: int, columns: Set[str] | None = None
+		self,
+		path: str,
+		size: int,
+		columns: Set[str] | None = None,
+		through: int | None = None,
 	) -> Iterator[tuple[int, RawTable]]:
 		"""Read `size` rows at a time."""
 		names, ends = _header(path)

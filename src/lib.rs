@@ -15,6 +15,7 @@ use pyo3::prelude::*;
 use pyo3_arrow::PyRecordBatch;
 
 use crate::error::Error;
+use crate::text::builder::apart;
 
 #[pyfunction]
 fn version() -> &'static str {
@@ -45,20 +46,24 @@ fn star_read_headers(py: Python<'_>, path: &str) -> PyResult<Vec<(String, Vec<St
 }
 
 #[pyfunction]
-#[pyo3(name = "_star_read_chunks", signature = (path, chunk_size, columns=None))]
+#[pyo3(name = "_star_read_chunks", signature = (path, chunk_size, columns=None, through=None))]
 fn star_read_chunks(
 	py: Python<'_>,
 	path: &str,
 	chunk_size: usize,
 	columns: Option<HashSet<String>>,
+	through: Option<usize>,
 ) -> PyResult<StarChunks> {
 	let chunks = py
 		.detach(|| star::Chunks::open(path, chunk_size, columns))
-		.map_err(to_python_error)?;
+		.map_err(to_python_error)?
+		.through(through);
 	Ok(StarChunks {
 		chunks: Some(chunks),
 	})
 }
+
+type CrossedChunk = (String, usize, Vec<PyRecordBatch>);
 
 #[pyclass(module = "cryobabel._core")]
 struct StarChunks {
@@ -71,13 +76,19 @@ impl StarChunks {
 		slf
 	}
 
-	fn __next__(&mut self, py: Python<'_>) -> PyResult<Option<(String, usize, PyRecordBatch)>> {
+	fn __next__(&mut self, py: Python<'_>) -> PyResult<Option<CrossedChunk>> {
 		let Some(chunks) = self.chunks.as_mut() else {
 			return Ok(None);
 		};
-		match py.detach(|| chunks.next()) {
-			Some(Ok((name, ordinal, batch))) => {
-				Ok(Some((name, ordinal, PyRecordBatch::new(batch))))
+		let next = py.detach(|| {
+			chunks
+				.next()
+				.map(|chunk| chunk.and_then(|(name, at, batch)| Ok((name, at, apart(&batch)?))))
+		});
+		match next {
+			Some(Ok((name, ordinal, columns))) => {
+				let columns = columns.into_iter().map(PyRecordBatch::new).collect();
+				Ok(Some((name, ordinal, columns)))
 			}
 			Some(Err(error)) => {
 				self.chunks = None;

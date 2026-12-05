@@ -52,6 +52,7 @@ impl Sink for Headers {
 pub(crate) struct Chunks {
 	parser: Parser<Star>,
 	sink: ArrowSink,
+	through: Option<usize>,
 	done: bool,
 }
 
@@ -66,8 +67,18 @@ impl Chunks {
 		Ok(Self {
 			parser: Parser::open(path, Star)?,
 			sink: ArrowSink::new(Some(chunk_size), columns),
+			through: None,
 			done: false,
 		})
+	}
+
+	/// Stop once the block at ordinal `last` is read to its end, parsing
+	/// nothing of the next one.
+	pub(crate) fn through(self, last: Option<usize>) -> Self {
+		Self {
+			through: last,
+			..self
+		}
 	}
 }
 
@@ -78,6 +89,9 @@ impl Iterator for Chunks {
 		while !self.done {
 			if let Some(chunk) = self.sink.pop() {
 				return Some(Ok(chunk));
+			}
+			if self.through.is_some_and(|last| self.sink.closed() > last) {
+				return None;
 			}
 			match self.parser.step(&mut self.sink) {
 				Ok(more) => self.done = !more,
@@ -441,6 +455,39 @@ _x
 		assert_eq!(read[0].0, "p");
 		let (_, rows) = rows_of_record_batch(&read[0].1).unwrap();
 		assert_eq!(rows, [["1"]]);
+	}
+
+	#[test]
+	fn chunks_through_a_block_parse_nothing_after_it() {
+		let file = written(
+			b"data_a
+loop_
+_x
+1
+2
+3
+
+data_b
+loop_
+_y
+1 2
+",
+		);
+		let path = file.path().to_str().unwrap();
+
+		let through: Vec<_> = Chunks::open(path, 2, None)
+			.unwrap()
+			.through(Some(0))
+			.collect::<Result<_, _>>()
+			.unwrap();
+		let every: Vec<_> = Chunks::open(path, 2, None).unwrap().collect();
+
+		let rows: Vec<_> = through
+			.iter()
+			.map(|(_, at, batch)| (*at, batch.num_rows()))
+			.collect();
+		assert_eq!(rows, [(0, 2), (0, 1)]);
+		assert!(matches!(every.last(), Some(Err(Error::Parse { .. }))));
 	}
 
 	#[test]

@@ -33,6 +33,22 @@ def to_pyarrow_table(batches: Iterable[ArrowArrayExportable]) -> pa.Table:
 	return pa.Table.from_batches([pa.record_batch(batch) for batch in batches])
 
 
+def columns_to_pyarrow(columns: Iterable[ArrowArrayExportable]) -> pa.Table:
+	"""Return the one-column batches Rust handed back as one table.
+
+	Imported apart, each column owns its memory: one kept alive, as a
+	canonical column passed through unchanged is, keeps no other. A table
+	of no columns comes as one batch that carries its row count.
+	"""
+	batches = [pa.record_batch(column) for column in columns]
+	if not batches[0].num_columns:
+		return pa.Table.from_batches(batches)
+	return pa.Table.from_arrays(
+		[batch.column(0) for batch in batches],
+		schema=pa.schema([batch.schema.field(0) for batch in batches]),
+	)
+
+
 def to_record_batches(table: pa.Table) -> list[pa.RecordBatch]:
 	"""Return `table` as the batches a Rust entry point takes, at least one.
 

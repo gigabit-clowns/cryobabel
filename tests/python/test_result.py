@@ -43,6 +43,12 @@ class _Spy(StarReader):
 		self.kept.append(columns)
 		return super().read_tables_keeping(path, columns)
 
+	def read_chunks(self, path, size, columns=None, through=None):
+		if columns is None:
+			raise AssertionError("a projected read parsed every column")
+		self.kept.append(columns)
+		return super().read_chunks(path, size, columns, through)
+
 
 def _copy(name, tmp_path):
 	return str(shutil.copy(STAR / name, tmp_path / name))
@@ -227,7 +233,7 @@ def test_the_parser_keeps_what_a_read_and_a_select_would(name):
 	)
 
 
-def test_a_canonical_read_keeps_nothing_of_the_file():
+def test_a_canonical_read_streams_the_file_and_keeps_nothing_of_it():
 	reader = CountingStar()
 	result = cb.read(str(STAR / "one_loop.star"), reader=reader)
 
@@ -236,7 +242,7 @@ def test_a_canonical_read_keeps_nothing_of_the_file():
 	result.raw.to_pandas()
 	result.raw.to_pandas()
 
-	assert reader.whole == 3
+	assert (reader.streamed, reader.whole) == (2, 1)
 
 
 _TWO_FILLERS = """data_a
@@ -355,9 +361,9 @@ class _Closing(Reader):
 	def read_tables(self, path):
 		return [RawTable.of("particles", _fake_table(6))]
 
-	def read_chunks(self, path, size, columns=None):
+	def read_chunks(self, path, size, columns=None, through=None):
 		try:
-			yield from super().read_chunks(path, size, columns)
+			yield from super().read_chunks(path, size, columns, through)
 		finally:
 			self.closed = True
 
@@ -482,6 +488,16 @@ def test_a_reader_that_cannot_stream_is_chunked_for_it():
 	result = registry_of(reader).read("x.star")["particles"]
 
 	assert [len(chunk) for chunk in result.chunks(4)] == [4, 2]
+
+
+def test_a_reader_that_cannot_stream_stops_through_the_table_asked_for():
+	path = str(STAR / "rln3.1_data_style.star")
+	every = StarReader().read_tables(path)
+
+	chunks = list(_Plain().read_chunks(path, 10**6, through=0))
+
+	assert [at for at, _ in chunks] == [0]
+	assert chunks[0][1] == every[0]
 
 
 PARTICLES_FIRST = (
