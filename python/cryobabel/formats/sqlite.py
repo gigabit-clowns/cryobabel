@@ -48,11 +48,17 @@ class SqliteReader(Reader):
 		return self._read(path, columns)
 
 	def read_chunks(
-		self, path: str, size: int, columns: Set[str] | None = None
+		self,
+		path: str,
+		size: int,
+		columns: Set[str] | None = None,
+		through: int | None = None,
 	) -> Iterator[tuple[int, RawTable]]:
 		"""Read every table `size` rows at a time, from one cursor each."""
 		with closing(_open(path)) as connection:
-			for ordinal, name in enumerate(_table_names(connection)):
+			names = _table_names(connection)
+			last = len(names) if through is None else through + 1
+			for ordinal, name in enumerate(names[:last]):
 				declared = _declared(connection, name, columns)
 				cursor = connection.execute(_select(name, declared))
 				for rows in _batches(cursor, size):

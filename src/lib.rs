@@ -46,16 +46,18 @@ fn star_read_headers(py: Python<'_>, path: &str) -> PyResult<Vec<(String, Vec<St
 }
 
 #[pyfunction]
-#[pyo3(name = "_star_read_chunks", signature = (path, chunk_size, columns=None))]
+#[pyo3(name = "_star_read_chunks", signature = (path, chunk_size, columns=None, through=None))]
 fn star_read_chunks(
 	py: Python<'_>,
 	path: &str,
 	chunk_size: usize,
 	columns: Option<HashSet<String>>,
+	through: Option<usize>,
 ) -> PyResult<StarChunks> {
 	let chunks = py
 		.detach(|| star::Chunks::open(path, chunk_size, columns))
-		.map_err(to_python_error)?;
+		.map_err(to_python_error)?
+		.through(through);
 	Ok(StarChunks {
 		chunks: Some(chunks),
 	})

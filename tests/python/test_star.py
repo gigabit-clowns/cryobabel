@@ -279,3 +279,12 @@ def test_an_optimiser_file_keeps_its_names_and_values_together():
 
 	assert df["_rlnOutputRootName"][0] == "Class3D/job020/run"
 	assert df["_rlnChangesOptimalClasses"][0] == "0.493386"
+
+
+def test_chunks_through_a_block_parse_nothing_after_it(tmp_path):
+	path = tmp_path / "broken_after.star"
+	path.write_text("data_a\nloop_\n_x\n1\n2\n\ndata_b\nloop_\n_y\n1 2\n")
+
+	chunks = list(StarReader().read_chunks(str(path), 10, through=0))
+
+	assert [(at, len(raw.table)) for at, raw in chunks] == [(0, 2)]

@@ -40,7 +40,11 @@ class CsReader(Reader):
 		return [_table(_open(path), columns)]
 
 	def read_chunks(
-		self, path: str, size: int, columns: Set[str] | None = None
+		self,
+		path: str,
+		size: int,
+		columns: Set[str] | None = None,
+		through: int | None = None,
 	) -> Iterator[tuple[int, RawTable]]:
 		"""Read `size` rows at a time from the mapped file."""
 		array = _open(path)

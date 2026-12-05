@@ -230,3 +230,12 @@ def test_schemas_are_what_a_whole_read_holds(tmp_path):
 	schemas = reader.read_schemas(path)
 
 	assert schemas == [table.schema for table in reader.read_tables(path)]
+
+
+def test_chunks_through_a_table_read_none_after_it(tmp_path):
+	path = _particles(tmp_path, rows=5)
+
+	chunks = list(SqliteReader().read_chunks(path, 2, through=0))
+
+	sizes = [(at, len(raw.table)) for at, raw in chunks]
+	assert sizes == [(0, 2), (0, 2), (0, 1)]

@@ -255,9 +255,9 @@ def test_a_write_reads_its_source_chunk_size_rows_at_a_time(
 	sizes = []
 	chunks = RawResult._chunks
 
-	def counted(raw, size, columns=None):
+	def counted(raw, size, columns=None, through=None):
 		sizes.append(size)
-		return chunks(raw, size, columns)
+		return chunks(raw, size, columns, through)
 
 	monkeypatch.setattr(RawResult, "_chunks", counted)
 	cb.read(str(SUBTOMO))["particles"].write(

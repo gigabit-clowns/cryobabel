@@ -11,7 +11,10 @@ def _star_read_tables(
 ) -> Sequence[tuple[str, Sequence[ArrowArrayExportable]]]: ...
 def _star_read_headers(path: str) -> Sequence[tuple[str, Sequence[str]]]: ...
 def _star_read_chunks(
-	path: str, chunk_size: int, columns: set[str] | frozenset[str] | None = None
+	path: str,
+	chunk_size: int,
+	columns: set[str] | frozenset[str] | None = None,
+	through: int | None = None,
 ) -> StarChunks: ...
 
 class StarChunks(Iterator[tuple[str, int, list[ArrowArrayExportable]]]):

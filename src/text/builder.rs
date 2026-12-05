@@ -66,6 +66,11 @@ impl ArrowSink {
 		self.chunks.pop_front()
 	}
 
+	/// How many blocks have been read to their end.
+	pub(crate) fn closed(&self) -> usize {
+		self.blocks - usize::from(self.block.is_some())
+	}
+
 	#[cfg(test)]
 	pub(crate) fn with_byte_limit(mut self, byte_limit: usize) -> Self {
 		self.byte_limit = byte_limit;

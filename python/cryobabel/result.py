@@ -106,14 +106,21 @@ class RawResult:
 		return self._own(self._reader.read_tables(self._path))
 
 	def _chunks(
-		self, size: int, columns: Set[str] | None = None
+		self,
+		size: int,
+		columns: Set[str] | None = None,
+		through: int | None = None,
 	) -> Iterator[tuple[int, RawTable]]:
-		"""Read the file `size` rows at a time, as its reader streams it."""
+		"""Read the file `size` rows at a time, as its reader streams it.
+
+		`through` is the ordinal of the last table wanted; a result over
+		one table wants only its own.
+		"""
 		_check_size(size)
-		chunks = self._reader.read_chunks(self._path, size, columns)
 		if self._ordinal is None:
-			return chunks
+			return self._reader.read_chunks(self._path, size, columns, through)
 		mine = self._ordinal
+		chunks = self._reader.read_chunks(self._path, size, columns, mine)
 		before = takewhile(lambda chunk: chunk[0] <= mine, chunks)
 		return ((0, raw) for at, raw in before if at == mine)
 

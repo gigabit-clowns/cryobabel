@@ -49,7 +49,11 @@ class CsvReader(Reader):
 		return [_read(path, columns)]
 
 	def read_chunks(
-		self, path: str, size: int, columns: Set[str] | None = None
+		self,
+		path: str,
+		size: int,
+		columns: Set[str] | None = None,
+		through: int | None = None,
 	) -> Iterator[tuple[int, RawTable]]:
 		"""Read `size` rows at a time, as Arrow's reader streams them."""
 		header = _header(path)

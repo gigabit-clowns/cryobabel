@@ -83,9 +83,9 @@ class CountingStar(StarReader):
 		self.whole = 0
 		self.streamed = 0
 
-	def read_chunks(self, path, size, columns=None):
+	def read_chunks(self, path, size, columns=None, through=None):
 		self.streamed += 1
-		return super().read_chunks(path, size, columns)
+		return super().read_chunks(path, size, columns, through)
 
 	def read_tables(self, path):
 		self.whole += 1

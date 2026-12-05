@@ -155,8 +155,8 @@ class Reader(ABC):
     def read_tables(self, path: str) -> list[RawTable]: ...            # abstract
     def read_schemas(self, path: str) -> list[RawSchema]: ...
     def read_tables_keeping(self, path: str, columns: Set[str]) -> list[RawTable]: ...
-    def read_chunks(self, path: str, size: int, columns: Set[str] | None = None
-                    ) -> Iterator[tuple[int, RawTable]]: ...
+    def read_chunks(self, path: str, size: int, columns: Set[str] | None = None,
+                    through: int | None = None) -> Iterator[tuple[int, RawTable]]: ...
 
 class Writer(ABC):
     def write_tables(self, path: str, tables: Iterable[RawTable]) -> None: ...  # abstract
@@ -168,7 +168,9 @@ dropping or slicing; a reader that can do better overrides them, as
 `StarReader` and `SqliteReader` do. `columns` is raw names and
 may name columns the file lacks. Each chunk carries its table's ordinal,
 which tells two tables of one name apart; a table of no rows is one empty
-chunk. `write_chunks` takes chunks in that shape and defaults to gathering
+chunk. `through` is the ordinal of the last table wanted: a reader of
+several tables stops once it is read, since a stream cannot tell its last
+chunk from the next table's without parsing it. `write_chunks` takes chunks in that shape and defaults to gathering
 them into `write_tables`; `StarWriter` streams them.
 
 ### The read engine
