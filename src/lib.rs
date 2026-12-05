@@ -71,14 +71,15 @@ impl StarChunks {
 		slf
 	}
 
-	fn __next__(&mut self, py: Python<'_>) -> PyResult<Option<(String, usize, PyRecordBatch)>> {
+	fn __next__(
+		&mut self,
+		py: Python<'_>,
+	) -> PyResult<Option<(String, usize, Vec<PyRecordBatch>)>> {
 		let Some(chunks) = self.chunks.as_mut() else {
 			return Ok(None);
 		};
 		match py.detach(|| chunks.next()) {
-			Some(Ok((name, ordinal, batch))) => {
-				Ok(Some((name, ordinal, PyRecordBatch::new(batch))))
-			}
+			Some(Ok((name, ordinal, batch))) => Ok(Some((name, ordinal, columns_of(&batch)?))),
 			Some(Err(error)) => {
 				self.chunks = None;
 				Err(to_python_error(error))
@@ -89,6 +90,20 @@ impl StarChunks {
 			}
 		}
 	}
+}
+
+fn columns_of(batch: &RecordBatch) -> PyResult<Vec<PyRecordBatch>> {
+	if batch.num_columns() == 0 {
+		return Ok(vec![PyRecordBatch::new(batch.clone())]);
+	}
+	(0..batch.num_columns())
+		.map(|at| {
+			batch
+				.project(&[at])
+				.map(PyRecordBatch::new)
+				.map_err(|error| to_python_error(error.into()))
+		})
+		.collect()
 }
 
 #[pyfunction]

@@ -77,10 +77,15 @@ def registry_of(reader):
 
 
 class CountingStar(StarReader):
-	"""A STAR reader that counts the times it reads a file whole."""
+	"""A STAR reader that counts its reads of a file, whole and streamed."""
 
 	def __init__(self):
 		self.whole = 0
+		self.streamed = 0
+
+	def read_chunks(self, path, size, columns=None):
+		self.streamed += 1
+		return super().read_chunks(path, size, columns)
 
 	def read_tables(self, path):
 		self.whole += 1

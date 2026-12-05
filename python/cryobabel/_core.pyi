@@ -14,8 +14,8 @@ def _star_read_chunks(
 	path: str, chunk_size: int, columns: set[str] | frozenset[str] | None = None
 ) -> StarChunks: ...
 
-class StarChunks(Iterator[tuple[str, int, ArrowArrayExportable]]):
-	def __next__(self) -> tuple[str, int, ArrowArrayExportable]: ...
+class StarChunks(Iterator[tuple[str, int, list[ArrowArrayExportable]]]):
+	def __next__(self) -> tuple[str, int, list[ArrowArrayExportable]]: ...
 
 def _star_write(
 	path: str,
