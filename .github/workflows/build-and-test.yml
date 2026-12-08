@@ -186,6 +186,7 @@ jobs:
           name: coverage
           path: coverage/
           if-no-files-found: error
+          retention-days: 1
 
   sonar-scan:
     name: SonarQube scan
