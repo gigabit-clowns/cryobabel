@@ -78,7 +78,7 @@ compare = [
     { include-group = "test" },
     { include-group = "develop" },
     "starfile==0.5.13",
-    "starfile-rs==0.1.15",
+    "starfile-rs==0.1.16",
 ]
 
 [project.urls]
