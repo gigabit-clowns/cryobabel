@@ -67,7 +67,7 @@ docs = [
 bench = [
     { include-group = "test" },
     { include-group = "develop" },
-    "pytest-codspeed==5.0.4",
+    "pytest-codspeed==5.1.0",
 ]
 coverage = [
     { include-group = "test" },
