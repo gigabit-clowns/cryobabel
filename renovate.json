@@ -8,6 +8,7 @@
   "addLabels": [
     "dependencies"
   ],
+  "prConcurrentLimit": 1,
   "minimumReleaseAge": "14 days",
   "internalChecksFilter": "strict",
   "automerge": true,
