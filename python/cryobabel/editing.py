@@ -135,10 +135,10 @@ def _increasing(selection: pa.Array) -> bool:
 
 def positions(rows: pa.Array, count: int, table: str) -> pa.Array:
 	"""Return the positions `rows` keeps of a table of `count` rows."""
-	if pa.types.is_boolean(rows.type):
+	if isinstance(rows, pa.BooleanArray):
 		if len(rows) != count:
 			raise _mask_mismatch(len(rows), count, table)
-		return pc.indices_nonzero(rows.fill_null(False))
+		return pc.indices_nonzero(rows)
 	beyond = pc.or_(
 		pc.less(rows, pa.scalar(0)),
 		pc.greater_equal(rows, pa.scalar(count)),

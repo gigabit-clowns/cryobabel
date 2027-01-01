@@ -24,7 +24,7 @@ class ArrowArrayExportable(Protocol):
 	"""An object that hands an array over through the Arrow C interface."""
 
 	def __arrow_c_array__(
-		self, requested_schema: object | None = None
+		self, requested_schema: None = None
 	) -> tuple[object, object]: ...
 
 
