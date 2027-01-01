@@ -23,6 +23,7 @@ import subprocess
 from scripts.changed import reaches_past
 
 WORKFLOW = ".github/workflows/build-and-test.yml"
+MANIFEST = "pyproject.toml"
 PLANNERS = ("scripts/affected.py", "scripts/changed.py")
 PYTHONS = ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
 OLDEST = {"os": "ubuntu-latest", "python-version": "3.10", "extras": "oldest"}
@@ -54,7 +55,8 @@ BLOCKS = {
 	"sonar-scan": "coverage",
 	"all-checks": None,
 }
-JOB = re.compile(r"^  ([A-Za-z0-9_-]+):\s*$")
+JOB = re.compile(r"^ {2}([A-Za-z0-9_-]+):\s*$")
+REVISION = re.compile(r"[0-9a-f]{7,40}|HEAD")
 
 
 def _git(*args: str) -> str:
@@ -121,7 +123,7 @@ def _touches(files: list[str], paths: tuple[str, ...]) -> bool:
 
 def reached(files: list[str], manifest: set[str]) -> set[str]:
 	"""Return the jobs whose checks the changed `files` reach."""
-	jobs = set(manifest) if "pyproject.toml" in files else set()
+	jobs = set(manifest) if MANIFEST in files else set()
 	if _touches(files, RUST):
 		jobs |= {"cargo", "coverage"}
 	if _touches(files, PACKAGE):
@@ -153,7 +155,7 @@ def since(base: str, main: bool) -> dict[str, str]:
 	if _touches(files, PLANNERS) and not main:
 		return plan(set(JOBS), full=True)
 	manifest = manifest_reaches(
-		_shown(base, "pyproject.toml"), _shown("HEAD", "pyproject.toml")
+		_shown(base, MANIFEST), _shown("HEAD", MANIFEST)
 	)
 	code = reached(files, manifest)
 	if main:
@@ -175,7 +177,10 @@ def main() -> None:
 	if arguments.everything:
 		outputs = plan(set(JOBS), full=True)
 	else:
-		outputs = since(arguments.base, arguments.main)
+		base = arguments.base
+		if not REVISION.fullmatch(base):
+			parser.error(f"{base!r} is not a commit hash")
+		outputs = since(base, arguments.main)
 	for name, value in outputs.items():
 		print(f"{name}={value}")
 
