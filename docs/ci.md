@@ -2,7 +2,7 @@
 
 | Workflow | When | Does |
 |---|---|---|
-| `build-and-test.yml` | PRs, pushes to `main` that touch code, on demand | `lint`, `build_with_cargo`, `build_with_pip`, `coverage`, `sonar-scan` |
+| `build-and-test.yml` | PRs, pushes to `main` that touch code, on demand | `changes` decides which of `lint`, `build_with_cargo`, `build_with_pip`, `coverage` and `sonar-scan` run; `all-checks` sums them up |
 | `benchmarks.yml` | PRs and `main` touching code; `compare` on demand | CodSpeed benchmarks; the starfile/starfile-rs comparison |
 | `codeql.yml` | PRs, `main`, Mondays | CodeQL over the workflows, Python and Rust, without a build |
 | `release.yml` | packaging changes, `main`, `vX.Y.Z` tags | sdist, abi3 wheels per platform, the `development` prerelease |
@@ -10,7 +10,8 @@
 | `keep-caches-warm.yml` | every morning, and on a change to itself | reads every Rust cache so none expires |
 | `clean-up-caches.yml` | after a workflow that writes caches runs on `main`, on demand | deletes the caches a newer one replaced |
 
-A second push to the same ref cancels the run in flight.
+A second push to a pull request cancels the run in flight; runs on `main`
+are grouped by commit, so none cancels another.
 
 On a pull request, `benchmarks.yml` and `release.yml` skip their jobs when
 the only change is to `pyproject.toml`'s groups they do not install
@@ -28,7 +29,24 @@ matching `v[0-9]*.[0-9]*.[0-9]*`, the closest its patterns come.
 | `build_with_cargo` | `cargo fmt --check`, clippy at `-D warnings`, `cargo build`, `cargo test`, `--locked`, on Linux, macOS and Windows |
 | `build_with_pip` | `pip install . --group test` and `pytest`, three platforms × Python 3.10–3.15 |
 | `coverage` | `cargo llvm-cov` over the Rust tests and the Python ones, through an instrumented editable install, so `lib.rs` is measured; `pytest --cov`; clippy as JSON |
-| `sonar-scan` | hands the three reports to SonarQube Cloud |
+| `sonar-scan` | hands the three reports to SonarQube Cloud and waits for the quality gate |
+| `all-checks` | the one required check: fails if a job that ran failed or was cancelled |
+
+`changes` runs `scripts/affected.py`, which compares the change with its
+base:
+
+- **Pull request:** a job runs when the change reaches what it checks. That
+  covers its files (Rust, the package and its tests, Python sources,
+  `pyproject.toml` outside the groups it does not install, the tools'
+  configuration) and its own block in the workflow. A change before `jobs:`,
+  to `changes`, or to the script itself runs everything. A job that runs
+  runs its whole matrix.
+- **Push to `main`:** only what a run leaves behind. `build_with_cargo`, and
+  `build_with_pip` on 3.15 alone, run when `Cargo.toml` or `Cargo.lock`
+  change, since those are the Rust caches' key. `coverage` and `sonar-scan`
+  run when the code changes. A new stable `rustc` also changes the key, and
+  its caches are written at the next change to `Cargo.lock`.
+- **On demand:** everything.
 
 - One extra cell, Linux on 3.10, installs the **floor** of every range
   (pyarrow, polars, pandas, numpy) instead of the newest.
