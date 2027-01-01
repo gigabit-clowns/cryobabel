@@ -53,7 +53,7 @@ lint = [
     "ruff==0.17.8",
     "complexipy==9.0.0",
     "mypy==2.5.0",
-    "pyarrow-stubs==20.0.0.20261214",
+    "pyarrow-stubs==26.0.1.20261216",
     "pandas-stubs==3.1.2.261202",
     "polars==2.2.0",
     "numpy==2.5.5",
