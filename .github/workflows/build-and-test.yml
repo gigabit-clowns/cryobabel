@@ -15,16 +15,49 @@ on:
 
   workflow_dispatch:
 
+# A newer push to a pull request cancels the run it supersedes. A run on main
+# is grouped by its commit, so none cancels another that saves the caches.
 concurrency:
-  group: build-and-test-${{ github.ref }}
-  cancel-in-progress: true
+  group: build-and-test-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
 
 jobs:
+  changes:
+    name: What the change reaches
+    runs-on: ubuntu-latest
+    outputs:
+      cargo: ${{ steps.plan.outputs.cargo }}
+      lint: ${{ steps.plan.outputs.lint }}
+      pip: ${{ steps.plan.outputs.pip }}
+      coverage: ${{ steps.plan.outputs.coverage }}
+      pythons: ${{ steps.plan.outputs.pythons }}
+      oldest: ${{ steps.plan.outputs.oldest }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Decide which jobs run
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          case "$EVENT" in
+            pull_request) python3 -m scripts.affected "$BASE" ;;
+            push) python3 -m scripts.affected "$BEFORE" --main ;;
+            *) python3 -m scripts.affected HEAD --everything ;;
+          esac | tee -a "$GITHUB_OUTPUT"
+
   build_with_cargo:
     name: Cargo / ${{ matrix.os }}
+    needs: changes
+    if: needs.changes.outputs.cargo == 'true'
     strategy:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
@@ -64,6 +97,8 @@ jobs:
 
   lint:
     name: Lint
+    needs: changes
+    if: needs.changes.outputs.lint == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -91,15 +126,14 @@ jobs:
 
   build_with_pip:
     name: ${{ matrix.os }} / Python ${{ matrix.python-version }}${{ matrix.extras == 'oldest' && ' / oldest extras' || '' }}
+    needs: changes
+    if: needs.changes.outputs.pip == 'true'
     strategy:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        python-version: ['3.10', '3.11', '3.12', '3.13', '3.14', '3.15']
+        python-version: ${{ fromJSON(needs.changes.outputs.pythons) }}
         extras: [newest]
-        include:
-          - os: ubuntu-latest
-            python-version: '3.10'
-            extras: oldest
+        include: ${{ fromJSON(needs.changes.outputs.oldest) }}
 
     runs-on: ${{ matrix.os }}
     env:
@@ -134,6 +168,8 @@ jobs:
 
   coverage:
     name: Coverage
+    needs: changes
+    if: needs.changes.outputs.coverage == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -199,3 +235,23 @@ jobs:
           sonar-token: ${{ secrets.SONAR_TOKEN }}
           coverage-artifact-name: coverage
           coverage-path: coverage
+
+  # The one required check. A job the change does not reach is skipped and
+  # passes; a job that fails or is cancelled fails this.
+  all-checks:
+    name: All checks
+    if: always()
+    needs:
+      - changes
+      - build_with_cargo
+      - lint
+      - build_with_pip
+      - coverage
+      - sonar-scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Decide whether every check that ran passed
+        uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
+        with:
+          jobs: ${{ toJSON(needs) }}
+          allowed-skips: build_with_cargo, lint, build_with_pip, coverage, sonar-scan
