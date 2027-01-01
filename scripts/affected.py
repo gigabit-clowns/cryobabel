@@ -56,13 +56,27 @@ BLOCKS = {
 	"all-checks": None,
 }
 JOB = re.compile(r"^ {2}([A-Za-z0-9_-]+):\s*$")
-REVISION = re.compile(r"[0-9a-f]{7,40}|HEAD")
 
 
 def _git(*args: str) -> str:
 	return subprocess.run(
 		["git", *args], capture_output=True, text=True, check=True
 	).stdout
+
+
+def commit(revision: str) -> str | None:
+	"""Return the hash of the commit `revision` names, if it names one.
+
+	The revision reaches git on its standard input, never as an argument.
+	"""
+	found = subprocess.run(
+		["git", "cat-file", "--batch-check=%(objectname) %(objecttype)"],
+		input=f"{revision}^{{commit}}\n",
+		capture_output=True,
+		text=True,
+		check=True,
+	).stdout.split()
+	return found[0] if found[-1:] == ["commit"] else None
 
 
 def _shown(ref: str, path: str) -> str | None:
@@ -177,9 +191,9 @@ def main() -> None:
 	if arguments.everything:
 		outputs = plan(set(JOBS), full=True)
 	else:
-		base = arguments.base
-		if not REVISION.fullmatch(base):
-			parser.error(f"{base!r} is not a commit hash")
+		base = commit(arguments.base)
+		if base is None:
+			parser.error(f"{arguments.base!r} names no commit")
 		outputs = since(base, arguments.main)
 	for name, value in outputs.items():
 		print(f"{name}={value}")
