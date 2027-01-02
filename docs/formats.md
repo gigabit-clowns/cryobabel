@@ -67,7 +67,10 @@ fixture).
 
 Read by `formats/cryosparc.py` through NumPy, mapped rather
 than loaded: one table `""`, a subarray as a `fixed_size_list`, bytes as
-text. Read only. The canonical mapping is in [canonical.md](canonical.md).
+text. Written by `CsWriter` all at once, since the header names the row
+count and each text field is as wide as its longest value; a table with no
+`uid` gets a random one per row. The canonical mapping is in
+[canonical.md](canonical.md).
 
 What it shows:
 

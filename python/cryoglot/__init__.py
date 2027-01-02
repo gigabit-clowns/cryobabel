@@ -17,7 +17,7 @@ from cryoglot.conventions.frealign import frealign_bundle
 from cryoglot.conventions.relion import relion4_bundle
 from cryoglot.conventions.relion3 import relion3_bundle
 from cryoglot.conventions.xmipp import HEADER, xmipp_bundle
-from cryoglot.formats.cryosparc import CsReader
+from cryoglot.formats.cryosparc import CsReader, CsWriter
 from cryoglot.formats.csv import CsvReader
 from cryoglot.formats.par import ParReader
 from cryoglot.formats.sqlite import SqliteReader, SqliteWriter
@@ -53,6 +53,7 @@ def _register_builtins(registry: MetadataRegistry) -> None:
 	registry.register_reader(_SQLITE, SqliteReader())
 	registry.register_writer(_SQLITE, SqliteWriter())
 	registry.register_reader(_CS, CsReader())
+	registry.register_writer(_CS, CsWriter())
 	registry.register_bundle(_CS, cryosparc_bundle())
 	registry.register_reader(_CSV, CsvReader())
 	registry.register_bundle(_CSV, cryosparc_csv_bundle())

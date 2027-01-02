@@ -48,11 +48,10 @@ Dropped; see [design.md](design.md).
 
 ## Phase 9b — cryoSPARC `.cs`
 
-Done: `CsReader` and a read-only `cryosparc` bundle:
-image, micrograph, coordinates, pose and shift as one transform, exposure
-groups as optics.
+Done: `CsReader`, `CsWriter` and a `cryosparc` bundle:
+image, micrograph, coordinates (read only), pose and shift as one
+transform, exposure groups as optics.
 
-- [ ] Writing `.cs`, if a user asks for it
 - Done: the `.csv` of cryoSPARC v0.65 and earlier, read only, as
   `cryosparc_csv`, and FREALIGN's `.par`, as `frealign` (#195).
 - Done: `alignments2D`, where there is no 3D alignment or
