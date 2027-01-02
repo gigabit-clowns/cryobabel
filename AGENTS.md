@@ -41,6 +41,7 @@ the REX suite (gigabit-clowns), but depends on nothing else in it.
 | `tests/python/`, `tests/files/` | pytest suites; real files, each with its origin |
 | `benchmarks/`, `scripts/` | CodSpeed benchmarks; gate, comparison, charts, the docs site |
 | `docs/pdoc/` | The templates of the Python reference |
+| `docs/logo/` | The logo kit and `source/generate.py`, which writes it; its README says which file is for what |
 
 Rust unit tests live in `mod tests` at the foot of each file. A new delimited
 format adds a lexer and a speller under `src/<format>/`, not a parser.
