@@ -371,8 +371,6 @@ cg.write("new.star", {"particles": frame})  # canonical tables from memory
   order, linear in their number; unmeasured at the Relion bundle's full size.
 - **Content-based detection.** Which bytes decide, and how far a sniff may
   read.
-- **cryoSPARC's rotation**, unverified against real files (see
-  [canonical.md](canonical.md)).
 
 ## References
 

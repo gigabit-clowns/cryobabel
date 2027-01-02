@@ -40,8 +40,8 @@ A write to Euler angles refuses a transform that scales, shears or mirrors.
 Angles and origins are written rounded to five decimals; an angle or an origin
 that is not finite is refused on reading.
 
-> **Unverified.** cryoSPARC's rotation is taken as Relion's `A`; a real
-> cryoSPARC and Relion file of the same particles settles it.
+cryoSPARC's rotation vector gives `R` itself: Relion's `A` is its transpose,
+as pyem's `csparc2star` has it.
 
 ## Tables
 
