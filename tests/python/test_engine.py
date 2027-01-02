@@ -3,13 +3,13 @@
 import pyarrow as pa
 import pytest
 
-from cryobabel.convention import (
+from cryoglot.convention import (
 	ConventionBundle,
 	RawTable,
 	ReadConvention,
 )
-from cryobabel.engine import read_canonical
-from cryobabel.schema import ColumnDescriptor, Schema, TableSchema
+from cryoglot.engine import read_canonical
+from cryoglot.schema import ColumnDescriptor, Schema, TableSchema
 
 PARTICLES = TableSchema(
 	"particles",

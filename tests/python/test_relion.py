@@ -6,27 +6,27 @@ import numpy as np
 import pyarrow as pa
 import pytest
 
-import cryobabel as cb
-from cryobabel import pose
-from cryobabel.canonical import SCHEMA
-from cryobabel.convention import ConventionBundle, ReadConvention
-from cryobabel.conventions import relion
-from cryobabel.conventions.relion import (
+import cryoglot as cg
+from cryoglot import pose
+from cryoglot.canonical import SCHEMA
+from cryoglot.convention import ConventionBundle, ReadConvention
+from cryoglot.conventions import relion
+from cryoglot.conventions.relion import (
 	Pose,
 	relion4_bundle,
 	split_reference,
 )
-from cryobabel.engine import read_canonical
+from cryoglot.engine import read_canonical
 
 from .support import STAR
 
 
 def _canonical(file, table):
-	return cb.read(str(STAR / file))[table].to_pandas()
+	return cg.read(str(STAR / file))[table].to_pandas()
 
 
 def test_a_relion_file_is_read_without_being_told_what_it_is():
-	assert cb.read(str(STAR / "rln3.1_data_style.star")).names == (
+	assert cg.read(str(STAR / "rln3.1_data_style.star")).names == (
 		"particles",
 		"optics",
 	)
@@ -64,9 +64,9 @@ def test_the_pose_and_the_resolution_come_through_as_numbers():
 
 def test_the_angles_come_back_as_the_file_holds_them():
 	path = str(STAR / "relion3.1_subtomo.star")
-	raw = cb.read(path).raw["particles"].to_pandas()
+	raw = cg.read(path).raw["particles"].to_pandas()
 
-	angles = pose.euler(cb.read(path)["particles"].to_pandas()["transform"])
+	angles = pose.euler(cg.read(path)["particles"].to_pandas()["transform"])
 
 	for got, name in zip(angles, Pose.angles, strict=True):
 		assert got.tolist() == pytest.approx(raw[name].astype(float), abs=1e-3)
@@ -74,7 +74,7 @@ def test_the_angles_come_back_as_the_file_holds_them():
 
 def test_the_origin_comes_back_in_angstrom():
 	df = _canonical("relion3.1_subtomo.star", "particles")
-	raw = cb.read(str(STAR / "relion3.1_subtomo.star")).raw
+	raw = cg.read(str(STAR / "relion3.1_subtomo.star")).raw
 	angstrom = raw["particles"].to_pandas()
 
 	_, origin = pose.relion(df["transform"])
@@ -121,12 +121,12 @@ def test_an_image_size_is_read_and_written_without_its_dimensionality(
 	)
 	out = tmp_path / "out.star"
 
-	optics = cb.read(str(path))["optics"].to_pandas()
-	cb.read(str(path)).write(str(out))
+	optics = cg.read(str(path))["optics"].to_pandas()
+	cg.read(str(path)).write(str(out))
 
 	assert optics["image_size"].tolist() == [256]
 	assert "image_dimensionality" not in optics.columns
-	written = cb.read(str(out)).raw["optics"].to_pandas()
+	written = cg.read(str(out)).raw["optics"].to_pandas()
 	assert written["_rlnImageSize"].tolist() == ["256"]
 
 
@@ -154,7 +154,7 @@ def test_a_convention_of_another_table_is_never_offered_this_one():
 			"optics": [Exploding()],
 		},
 	)
-	tables = cb.read(str(STAR / "rln3.1_data_style.star")).raw.tables()
+	tables = cg.read(str(STAR / "rln3.1_data_style.star")).raw.tables()
 
 	df = read_canonical(tables, [bundle], SCHEMA, "particles").to_pandas()
 
@@ -163,7 +163,7 @@ def test_a_convention_of_another_table_is_never_offered_this_one():
 
 
 def test_a_bundle_of_your_own_replaces_the_registered_ones():
-	result = cb.read(
+	result = cg.read(
 		str(STAR / "rln3.1_data_style.star"), bundle=ConventionBundle("empty")
 	)
 
@@ -171,7 +171,7 @@ def test_a_bundle_of_your_own_replaces_the_registered_ones():
 
 
 def test_a_file_no_convention_understands_says_so():
-	result = cb.read(str(STAR / "postprocess.star"))
+	result = cg.read(str(STAR / "postprocess.star"))
 
 	assert result.names == ()
 	with pytest.raises(ValueError, match=r"through \.raw"):
@@ -179,7 +179,7 @@ def test_a_file_no_convention_understands_says_so():
 
 
 def test_a_file_of_rows_that_a_bundle_misreads_is_not_an_empty_table():
-	tables = cb.read(str(STAR / "one_loop.star")).raw.tables()
+	tables = cg.read(str(STAR / "one_loop.star")).raw.tables()
 	nothing = ConventionBundle("empty")
 
 	with pytest.raises(ValueError, match="understood a single column"):
@@ -187,7 +187,7 @@ def test_a_file_of_rows_that_a_bundle_misreads_is_not_an_empty_table():
 
 
 def test_the_canonical_view_and_the_file_view_are_both_there():
-	result = cb.read(str(STAR / "one_loop.star"))
+	result = cg.read(str(STAR / "one_loop.star"))
 
 	assert "image_path" in result["particles"].to_pandas().columns
 	assert "_rlnImageName" in result.raw["particles"].to_pandas().columns
@@ -229,7 +229,7 @@ def test_a_value_that_does_not_parse_names_the_file_and_the_table(tmp_path):
 		"data_particles\nloop_\n_rlnImageName\n_rlnCoordinateX\n"
 		"_rlnCoordinateY\n2@a.mrcs abc 3\n"
 	)
-	particles = cb.read(str(path))["particles"]
+	particles = cg.read(str(path))["particles"]
 	stream = particles.chunks(1)
 
 	with pytest.raises(ValueError, match=r"broken\.star.*'particles'.*abc"):
@@ -239,7 +239,7 @@ def test_a_value_that_does_not_parse_names_the_file_and_the_table(tmp_path):
 
 
 def test_a_microscope_setting_missing_from_the_file_leaves_the_rest():
-	result = cb.read(str(STAR / "relion3.1_subtomo.star"))
+	result = cg.read(str(STAR / "relion3.1_subtomo.star"))
 	raw = result.raw["optics"].to_pandas()
 
 	optics = result["optics"].to_pandas()
@@ -253,7 +253,7 @@ def test_a_microscope_setting_missing_from_the_file_leaves_the_rest():
 
 
 def test_a_pose_read_a_slice_at_a_time_is_the_pose_read_whole(monkeypatch):
-	raw = cb.read(str(STAR / "relion3.1_subtomo.star")).raw["particles"]
+	raw = cg.read(str(STAR / "relion3.1_subtomo.star")).raw["particles"]
 	table = pa.Table.from_pandas(raw.to_pandas(), preserve_index=False)
 	(whole,) = Pose().load(table).values()
 
@@ -287,10 +287,10 @@ def test_an_untouched_pose_is_written_back_as_it_was_read(tmp_path):
 	source.write_text(_UNTOUCHED)
 	out = str(tmp_path / "out.star")
 
-	cb.read(str(source)).write(out)
+	cg.read(str(source)).write(out)
 
-	before = cb.read(str(source)).raw["particles"].to_pandas().iloc[0]
-	after = cb.read(out).raw["particles"].to_pandas().iloc[0]
+	before = cg.read(str(source)).raw["particles"].to_pandas().iloc[0]
+	after = cg.read(out).raw["particles"].to_pandas().iloc[0]
 	for name in ("_rlnAngleRot", "_rlnAngleTilt", "_rlnAnglePsi"):
 		assert after[name] == before[name]
 	assert after["_rlnOriginXAngst"] == before["_rlnOriginXAngst"]

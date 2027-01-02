@@ -6,14 +6,14 @@ import polars as pl
 import pyarrow as pa
 import pytest
 
-from cryobabel._arrow import (
+from cryoglot._arrow import (
 	ArrowArrayExportable,
 	as_arrow_table,
 	columns_to_pyarrow,
 	to_pandas,
 	to_pyarrow_table,
 )
-from cryobabel._core import _star_read_chunks, _star_read_tables
+from cryoglot._core import _star_read_chunks, _star_read_tables
 
 from .support import STAR
 

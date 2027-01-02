@@ -9,9 +9,9 @@ from typing import TYPE_CHECKING
 
 import pyarrow as pa
 
-from cryobabel._arrow import as_arrow_table, to_pandas
-from cryobabel.convention import RawSchema, RawTable, as_bundles
-from cryobabel.editing import (
+from cryoglot._arrow import as_arrow_table, to_pandas
+from cryoglot.convention import RawSchema, RawTable, as_bundles
+from cryoglot.editing import (
 	Edit,
 	as_mask,
 	as_positions,
@@ -21,11 +21,11 @@ from cryobabel.editing import (
 	shown,
 	streamed,
 )
-from cryobabel.engine import produced_tables, source_columns
-from cryobabel.join import joined_all
-from cryobabel.reading import ROWS, Reading, block_chunks, narrowed_all
-from cryobabel.rewrite import Destination, Rewrite
-from cryobabel.writing import replaced, typed
+from cryoglot.engine import produced_tables, source_columns
+from cryoglot.join import joined_all
+from cryoglot.reading import ROWS, Reading, block_chunks, narrowed_all
+from cryoglot.rewrite import Destination, Rewrite
+from cryoglot.writing import replaced, typed
 
 if TYPE_CHECKING:
 	from collections.abc import Iterable, Iterator, Sequence, Set
@@ -33,12 +33,12 @@ if TYPE_CHECKING:
 	import pandas as pd
 	import polars as pl
 
-	from cryobabel._arrow import Frame
-	from cryobabel.abc import Reader, Writer
-	from cryobabel.convention import ConventionBundle
-	from cryobabel.editing import Mask, Positions, Rows
-	from cryobabel.registry import MetadataRegistry
-	from cryobabel.schema import Relation, Schema, TableSchema
+	from cryoglot._arrow import Frame
+	from cryoglot.abc import Reader, Writer
+	from cryoglot.convention import ConventionBundle
+	from cryoglot.editing import Mask, Positions, Rows
+	from cryoglot.registry import MetadataRegistry
+	from cryoglot.schema import Relation, Schema, TableSchema
 
 
 class RawResult:

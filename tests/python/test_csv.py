@@ -3,7 +3,7 @@
 import pyarrow as pa
 import pytest
 
-from cryobabel.formats.csv import CsvReader
+from cryoglot.formats.csv import CsvReader
 
 from .support import CSV, STAR
 

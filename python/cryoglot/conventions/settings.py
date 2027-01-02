@@ -9,13 +9,13 @@ from typing import TYPE_CHECKING, cast
 import pyarrow as pa
 import pyarrow.compute as pc
 
-from cryobabel.convention import ReadConvention
-from cryobabel.conventions.relion import joined_text
+from cryoglot.convention import ReadConvention
+from cryoglot.conventions.relion import joined_text
 
 if TYPE_CHECKING:
 	from collections.abc import Iterable
 
-	from cryobabel.convention import ArrowColumn, RawSchema
+	from cryoglot.convention import ArrowColumn, RawSchema
 
 
 class SettingGroup(ReadConvention):

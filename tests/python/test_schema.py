@@ -3,7 +3,7 @@
 import pyarrow as pa
 import pytest
 
-from cryobabel.schema import (
+from cryoglot.schema import (
 	ColumnDescriptor,
 	Schema,
 	SchemaTrait,

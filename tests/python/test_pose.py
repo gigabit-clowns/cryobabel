@@ -6,7 +6,7 @@ import polars as pl
 import pyarrow as pa
 import pytest
 
-from cryobabel import pose
+from cryoglot import pose
 
 from .support import relion_matrix
 

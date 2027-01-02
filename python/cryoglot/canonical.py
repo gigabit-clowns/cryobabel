@@ -6,8 +6,8 @@ from __future__ import annotations
 
 import pyarrow as pa
 
-from cryobabel.pose import TRANSFORM
-from cryobabel.schema import (
+from cryoglot.pose import TRANSFORM
+from cryoglot.schema import (
 	ColumnDescriptor,
 	Relation,
 	Schema,

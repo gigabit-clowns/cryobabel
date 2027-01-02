@@ -65,7 +65,7 @@ fn star_read_chunks(
 
 type CrossedChunk = (String, usize, Vec<PyRecordBatch>);
 
-#[pyclass(module = "cryobabel._core")]
+#[pyclass(module = "cryoglot._core")]
 struct StarChunks {
 	chunks: Option<star::Chunks>,
 }
@@ -132,7 +132,7 @@ fn star_stream(py: Python<'_>, path: &str, header: Option<&str>) -> PyResult<Sta
 	})
 }
 
-#[pyclass(module = "cryobabel._core")]
+#[pyclass(module = "cryoglot._core")]
 struct StarStream {
 	stream: Option<star::writer::Stream>,
 }
@@ -215,7 +215,7 @@ fn to_python_error(error: Error) -> PyErr {
 }
 
 #[pymodule(name = "_core")]
-fn cryobabel(m: &Bound<'_, PyModule>) -> PyResult<()> {
+fn cryoglot(m: &Bound<'_, PyModule>) -> PyResult<()> {
 	m.add_function(wrap_pyfunction!(version, m)?)?;
 	m.add_function(wrap_pyfunction!(star_read_tables, m)?)?;
 	m.add_function(wrap_pyfunction!(star_read_chunks, m)?)?;

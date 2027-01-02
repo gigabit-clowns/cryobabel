@@ -12,17 +12,17 @@ from typing import TYPE_CHECKING
 
 import pyarrow as pa
 
-from cryobabel._arrow import as_arrow_table
-from cryobabel.convention import RawTable
-from cryobabel.engine import write_canonical
-from cryobabel.join import joined_all
+from cryoglot._arrow import as_arrow_table
+from cryoglot.convention import RawTable
+from cryoglot.engine import write_canonical
+from cryoglot.join import joined_all
 
 if TYPE_CHECKING:
 	from collections.abc import Callable, Mapping, Sequence
 
-	from cryobabel._arrow import Frame
-	from cryobabel.convention import ConventionBundle
-	from cryobabel.schema import Relation, Schema, TableSchema
+	from cryoglot._arrow import Frame
+	from cryoglot.convention import ConventionBundle
+	from cryoglot.schema import Relation, Schema, TableSchema
 
 
 def folds(

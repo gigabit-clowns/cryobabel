@@ -7,11 +7,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from cryobabel import pose
-from cryobabel.convention import ConventionBundle
-from cryobabel.conventions.relion import Pose, relion4_bundle
-from cryobabel.formats.star import StarReader
-from cryobabel.registry import MetadataRegistry
+from cryoglot import pose
+from cryoglot.convention import ConventionBundle
+from cryoglot.conventions.relion import Pose, relion4_bundle
+from cryoglot.formats.star import StarReader
+from cryoglot.registry import MetadataRegistry
 
 FILES = Path(__file__).parent.parent / "files"
 STAR = FILES / "star"
