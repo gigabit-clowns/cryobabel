@@ -65,7 +65,7 @@ def readme() -> str:
 
 
 def build(site: Path) -> None:
-	"""Write the Python reference into `site`, the README's images with it."""
+	"""Write the Python reference into `site`, with its images and logo."""
 	output = site / "python"
 	pdoc.render.configure(
 		docformat="markdown",
@@ -83,6 +83,13 @@ def build(site: Path) -> None:
 	shutil.copytree(
 		ROOT / "docs" / "assets", output / "docs" / "assets", dirs_exist_ok=True
 	)
+	shutil.copytree(
+		ROOT / "docs" / "logo",
+		output / "logo",
+		dirs_exist_ok=True,
+		ignore=shutil.ignore_patterns("source", "README.md"),
+	)
+	shutil.copy(ROOT / "docs" / "logo" / "favicon" / "favicon.ico", site)
 	(site / "index.html").write_text(_REDIRECT, encoding="utf-8")
 	(site / ".nojekyll").touch()
 

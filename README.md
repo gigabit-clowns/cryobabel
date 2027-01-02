@@ -1,3 +1,10 @@
+<p align="center">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gigabit-clowns/cryoglot/main/docs/logo/github/readme-banner-dark.svg">
+<img alt="cryoglot, high-performance cryo-EM metadata I/O for Python" src="https://raw.githubusercontent.com/gigabit-clowns/cryoglot/main/docs/logo/github/readme-banner-light.svg" width="800">
+</picture>
+</p>
+
 # cryoglot
 
 Highly performant reader and writer of CryoEM metadata formats (STAR, XMD, SQLite, cryoSPARC), to and from Pandas, Polars or Arrow tables. Rust core, Python API, extensible by design.

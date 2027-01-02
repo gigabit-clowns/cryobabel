@@ -1,5 +1,10 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 
+#![doc(
+	html_logo_url = "https://raw.githubusercontent.com/gigabit-clowns/cryoglot/main/docs/logo/isotype/cryoglot-icon.svg",
+	html_favicon_url = "https://raw.githubusercontent.com/gigabit-clowns/cryoglot/main/docs/logo/favicon/favicon.svg"
+)]
+
 mod error;
 mod star;
 mod text;
