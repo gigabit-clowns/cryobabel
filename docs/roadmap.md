@@ -15,16 +15,12 @@ Loose ends are issues, not lines here.
 | 3 STAR write | `StarWriter`, write conventions, `result.write(path)`, `cg.write(path, tables)` from memory; roundtrip over real files |
 | 4 Forwarding | `columns=`; a write rereads the source and carries every column, with `updated`, `take` and `where` |
 | 5 Chunks | `result[name].chunks(n)` streams in bounded memory |
-| 6 Multi-table, CD | Every block surfaced, `result.names`; development release on push to `main` |
+| 6 Multi-table, CD | Every block surfaced, `result.names`; development release on push to `main`; PyPI from a `vX.Y.Z` tag |
 | 6b Second format prep | Shared `src/text/` state machine, `reader=` / `bundle=` / `writer=`, real `.cs`, `.par`, CSV fixtures |
 | 10 Performance | Benchmarks in CI through CodSpeed; borrowed tokens, whitespace fast path, Arrow-direct writer |
 
 Not supported by the STAR parser, each an error naming the line: a data row
 over several lines, and more than one `loop_` in a block.
-
-## Phase 6 — open
-
-- [ ] PyPI release as cryoglot (#40)
 
 ## Phase 7 — Xmipp XMD
 
