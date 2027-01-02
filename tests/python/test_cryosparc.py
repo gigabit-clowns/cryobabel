@@ -49,15 +49,13 @@ def test_the_particles_come_back_canonical(_raw):
 	assert df["coord_x"].tolist() == pytest.approx(expected_x.tolist())
 
 
-def test_a_pose_becomes_the_transpose_of_its_rotation(_raw):
+def test_a_pose_becomes_its_rotation(_raw):
 	df = cg.read(str(CS))["particles"].to_pandas()
 
 	rotations = pose.matrices(df["transform"])[:, :, :3]
 
 	for row, vector in enumerate(_raw["alignments3D/pose"].astype(float)):
-		np.testing.assert_allclose(
-			rotations[row], rodrigues(vector).T, atol=1e-6
-		)
+		np.testing.assert_allclose(rotations[row], rodrigues(vector), atol=1e-6)
 
 
 @pytest.mark.parametrize(
@@ -75,8 +73,21 @@ def test_a_pose_with_no_tilt_or_a_half_turn_is_still_the_rotation(vector):
 
 	angles = [angle[0] for angle in pose.euler(out["transform"])]
 	np.testing.assert_allclose(
-		relion_matrix(*angles), rodrigues(np.array(vector)), atol=1e-6
+		relion_matrix(*angles), rodrigues(np.array(vector)).T, atol=1e-6
 	)
+
+
+def test_a_pose_has_the_angles_pyem_gives_it():
+	df = cg.read(str(CS))["particles"].to_pandas()
+
+	angles = np.column_stack(pose.euler(df["transform"]))[:3]
+
+	pyem = [
+		[-124.6902, 52.7161, 95.4607],
+		[-144.4572, 123.1574, -95.1281],
+		[63.5803, 99.7979, 120.2737],
+	]
+	np.testing.assert_allclose(angles, pyem, atol=1e-3)
 
 
 def test_a_pose_comes_back_the_same_whatever_rows_it_is_read_with():

@@ -33,16 +33,14 @@ def test_the_particles_come_back_canonical(_raw):
 	assert df["phase_shift"].tolist() == pytest.approx(shift.tolist())
 
 
-def test_a_pose_becomes_the_transpose_of_its_rotation(_raw):
+def test_a_pose_becomes_its_rotation(_raw):
 	df = cg.read(str(CSV))["particles"].to_pandas()
 
 	rotations = pose.matrices(df["transform"])[:, :, :3]
 
 	vectors = _raw[[f"alignments.model.r.{i}" for i in range(3)]].to_numpy()
 	for row, vector in enumerate(vectors):
-		np.testing.assert_allclose(
-			rotations[row], rodrigues(vector).T, atol=1e-6
-		)
+		np.testing.assert_allclose(rotations[row], rodrigues(vector), atol=1e-6)
 
 
 def test_a_shift_comes_back_in_angstrom(_raw):

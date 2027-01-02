@@ -3,7 +3,8 @@
 """What cryoSPARC's field names mean in canonical terms, read only.
 
 A pose is a rotation vector in radians, its direction the axis and its
-length the angle; its rotation matrix is Relion's `A`. A shift is in
+length the angle; Relion's `A` is its rotation's transpose, as pyem's
+`csparc2star` takes it, so the rotation is the transform's. A shift is in
 pixels of the alignment's `psize_A`, and the image index counts from
 zero, as the canonical form does. A path that starts with `>` is
 relative to the cryoSPARC project; the mark is dropped. An exposure group
@@ -250,7 +251,7 @@ def _origin(table: pa.Table) -> tuple[np.ndarray, ...]:
 
 
 def rotations(vectors: np.ndarray) -> Matrix:
-	"""Return each vector's rotation, by Rodrigues' formula."""
+	"""Return Relion's `A` of each vector, its Rodrigues rotation transposed."""
 	import numpy as np
 
 	x, y, z = (np.ascontiguousarray(vectors[:, i]) for i in range(_AXES))
@@ -262,17 +263,17 @@ def rotations(vectors: np.ndarray) -> Matrix:
 	return (
 		(
 			1 - turn * (y * y + z * z),
-			turn * (x * y) - sin * z,
-			sin * y + turn * (x * z),
-		),
-		(
 			sin * z + turn * (x * y),
-			1 - turn * (x * x + z * z),
-			turn * (y * z) - sin * x,
+			turn * (x * z) - sin * y,
 		),
 		(
-			turn * (x * z) - sin * y,
+			turn * (x * y) - sin * z,
+			1 - turn * (x * x + z * z),
 			sin * x + turn * (y * z),
+		),
+		(
+			sin * y + turn * (x * z),
+			turn * (y * z) - sin * x,
 			1 - turn * (x * x + y * y),
 		),
 	)
