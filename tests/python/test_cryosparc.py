@@ -7,7 +7,8 @@ import pytest
 
 import cryoglot as cg
 from cryoglot import pose
-from cryoglot.conventions.cryosparc import Pose
+from cryoglot.convention import RawSchema
+from cryoglot.conventions.cryosparc import Pose, cryosparc_bundle
 from cryoglot.formats.cryosparc import CsReader
 
 from .support import CS, assert_same, relion_matrix, rodrigues
@@ -260,3 +261,79 @@ def test_a_particles_ctf_comes_back_in_angstrom_and_degrees(_raw):
 	assert df["defocus_angle"].tolist() == pytest.approx(angle.tolist())
 	shift = np.degrees(_raw["ctf/phase_shift_rad"].astype(float))
 	assert df["phase_shift"].tolist() == pytest.approx(shift.tolist())
+
+
+def test_a_2d_pose_is_the_psi_pyem_gives_it(_raw):
+	bundle = cryosparc_bundle(alignment="2D")
+	df = cg.read(str(CS), bundle=bundle)["particles"].to_pandas()
+
+	rot, tilt, psi = pose.euler(df["transform"])
+
+	pyem = np.degrees(_raw["alignments2D/pose"].astype(float))
+	np.testing.assert_allclose(rot, 0.0, atol=1e-9)
+	np.testing.assert_allclose(tilt, 0.0, atol=1e-9)
+	turn = np.mod(psi - pyem + 180, 360) - 180
+	np.testing.assert_allclose(turn, 0, atol=1e-4)
+
+
+def test_a_2d_shift_comes_back_in_angstrom(_raw):
+	bundle = cryosparc_bundle(alignment="2D")
+	df = cg.read(str(CS), bundle=bundle)["particles"].to_pandas()
+
+	_, origin = pose.relion(df["transform"])
+
+	size = _raw["alignments2D/psize_A"].astype(float)
+	for axis in range(2):
+		expected = _raw["alignments2D/shift"][:, axis].astype(float) * size
+		np.testing.assert_allclose(origin[axis], expected, atol=1e-4)
+
+
+def test_a_2d_pose_is_the_3d_pose_of_its_turn_about_z():
+	angle = pa.array([0.7], pa.float32())
+	vector = pa.array([[0.0, 0.0, 0.7]], pa.list_(pa.float32(), 3))
+
+	flat = Pose().load(pa.table({"alignments2D/pose": angle}))
+	turned = Pose().load(pa.table({"alignments3D/pose": vector}))
+
+	assert flat["transform"].to_pylist() == turned["transform"].to_pylist()
+
+
+@pytest.mark.parametrize(
+	("alignment", "field"),
+	[
+		pytest.param(None, "alignments3D/pose", id="3D-first"),
+		pytest.param("3D", "alignments3D/pose", id="3D"),
+		pytest.param("2D", "alignments2D/pose", id="2D"),
+	],
+)
+def test_a_pose_is_the_alignment_named_or_3d_first(alignment, field):
+	table = pa.table(
+		{
+			"alignments3D/pose": pa.array(
+				[[0.0, 0.0, 0.2]], pa.list_(pa.float32(), 3)
+			),
+			"alignments2D/pose": pa.array([0.5], pa.float32()),
+		}
+	)
+	only = table.select([field])
+
+	assert Pose(alignment).load(table) == Pose().load(only)
+
+
+@pytest.mark.parametrize(
+	("alignment", "field", "applies"),
+	[
+		pytest.param(None, "alignments2D/pose", True, id="2D-where-no-3D"),
+		pytest.param("3D", "alignments2D/pose", False, id="3D-of-a-2D"),
+		pytest.param("2D", "alignments3D/pose", False, id="2D-of-a-3D"),
+	],
+)
+def test_a_pose_applies_where_its_alignment_is_there(alignment, field, applies):
+	raw = RawSchema("", (field, "blob/psize_A"))
+
+	assert Pose(alignment).matches(raw) is applies
+
+
+def test_an_alignment_that_is_not_3d_or_2d_is_refused():
+	with pytest.raises(ValueError, match="one of 3D, 2D, not '1D'"):
+		cryosparc_bundle(alignment="1D")

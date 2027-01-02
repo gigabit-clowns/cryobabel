@@ -41,7 +41,8 @@ Angles and origins are written rounded to five decimals; an angle or an origin
 that is not finite is refused on reading.
 
 cryoSPARC's rotation vector gives `R` itself: Relion's `A` is its transpose,
-as pyem's `csparc2star` has it.
+as pyem's `csparc2star` has it. A 2D alignment's angle is the vector
+`(0, 0, angle)`, Relion's psi.
 
 ## Tables
 
@@ -133,6 +134,7 @@ Read only (`conventions/cryosparc.py`).
 | `micrograph_path` | `location/micrograph_path` | the same |
 | `coord_x`, `coord_y` | `location/center_x_frac`, `…_y_frac`, `location/micrograph_shape` | fraction times columns, rows |
 | `transform` | `alignments3D/pose`, `…/shift`, `…/psize_A` | rotation vector (rad) → `A`; shift in pixels times that pixel size, or `blob/psize_A` where it is missing |
+| `transform` | `alignments2D/pose`, `…/shift`, `…/psize_A` | where there is no 3D alignment, or with `cryosparc_bundle(alignment="2D")`: an in-plane angle (rad), the shift as above |
 | `defocus_u`, `defocus_v`, `defocus_angle` | `ctf/df1_A`, `ctf/df2_A`, `ctf/df_angle_rad` | the angle in degrees |
 | `phase_shift` | `ctf/phase_shift_rad` | in degrees |
 | `optics_group` | `ctf/exp_group_id` | plus one |
