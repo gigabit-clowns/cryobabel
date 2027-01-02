@@ -76,9 +76,10 @@ class ImageReference(_Fields):
 
 	def load(self, table: pa.Table) -> dict[str, ArrowColumn]:
 		"""Return the path, and the index as the canonical integer."""
+		path, index = self.source_columns
 		return {
-			"image_path": _unmarked(table.column("blob/path")),
-			"image_index": pc.cast(table.column("blob/idx"), pa.int64()),
+			"image_path": _unmarked(table.column(path)),
+			"image_index": pc.cast(table.column(index), pa.int64()),
 		}
 
 
@@ -90,8 +91,8 @@ class MicrographName(_Fields):
 
 	def load(self, table: pa.Table) -> dict[str, ArrowColumn]:
 		"""Return the path without cryoSPARC's project mark."""
-		path = table.column("location/micrograph_path")
-		return {"micrograph_path": _unmarked(path)}
+		(path,) = self.source_columns
+		return {"micrograph_path": _unmarked(table.column(path))}
 
 
 class Coordinates(_Fields):
@@ -175,10 +176,11 @@ class Defocus(_Fields):
 
 	def load(self, table: pa.Table) -> dict[str, ArrowColumn]:
 		"""Return the angle in degrees, where the file holds radians."""
+		u, v, angle = self.source_columns
 		return {
-			"defocus_u": _double(table.column("ctf/df1_A")),
-			"defocus_v": _double(table.column("ctf/df2_A")),
-			"defocus_angle": degrees(_double(table.column("ctf/df_angle_rad"))),
+			"defocus_u": _double(table.column(u)),
+			"defocus_v": _double(table.column(v)),
+			"defocus_angle": degrees(_double(table.column(angle))),
 		}
 
 
@@ -190,8 +192,8 @@ class PhaseShift(_Fields):
 
 	def load(self, table: pa.Table) -> dict[str, ArrowColumn]:
 		"""Return the shift in degrees, where the file holds radians."""
-		shift = _double(table.column("ctf/phase_shift_rad"))
-		return {"phase_shift": degrees(shift)}
+		(shift,) = self.source_columns
+		return {"phase_shift": degrees(_double(table.column(shift)))}
 
 
 class OpticsGroup(_Fields):
@@ -202,7 +204,8 @@ class OpticsGroup(_Fields):
 
 	def load(self, table: pa.Table) -> dict[str, ArrowColumn]:
 		"""Return the group counted from one."""
-		group = pc.cast(table.column("ctf/exp_group_id"), pa.int32())
+		(field,) = self.source_columns
+		group = pc.cast(table.column(field), pa.int32())
 		return {"optics_group": pc.add(group, pa.scalar(1, pa.int32()))}
 
 
@@ -230,7 +233,7 @@ class AmplitudeContrast(_Renaming):
 class PixelSize(_Renaming):
 	"""The pixel size of the particle images, in Ångström."""
 
-	source_columns = ("blob/psize_A",)
+	source_columns = (_IMAGE_SIZE,)
 	target_columns = ("pixel_size",)
 
 
@@ -242,7 +245,7 @@ class ImageSize(_Fields):
 
 	def load(self, table: pa.Table) -> dict[str, ArrowColumn]:
 		"""Return the first edge of each image's shape, and its length."""
-		shape = table.column("blob/shape")
+		shape = table.column(self.source_columns[0])
 		edges = pc.list_value_length(shape)
 		return {
 			"image_size": pc.cast(pc.list_element(shape, 0), pa.int64()),
@@ -270,24 +273,25 @@ class _Spelling(WriteConvention):
 class WriteImageReference(_Spelling):
 	"""The particle's stack and its zero-based place in it."""
 
-	source_columns = ("image_path", "image_index")
-	target_columns = ("blob/path", "blob/idx")
+	source_columns = ImageReference.target_columns
+	target_columns = ImageReference.source_columns
 
 	def store(
 		self, canonical: dict[str, ArrowColumn]
 	) -> dict[str, ArrowColumn]:
 		"""Return the path, and the index as cryoSPARC's unsigned one."""
+		path, index = self.target_columns
 		return {
-			"blob/path": canonical["image_path"],
-			"blob/idx": pc.cast(canonical["image_index"], pa.uint32()),
+			path: canonical["image_path"],
+			index: pc.cast(canonical["image_index"], pa.uint32()),
 		}
 
 
 class WriteMicrographName(_Spelling):
 	"""The micrograph a particle was picked from."""
 
-	source_columns = ("micrograph_path",)
-	target_columns = ("location/micrograph_path",)
+	source_columns = MicrographName.target_columns
+	target_columns = MicrographName.source_columns
 	dtype = pa.string()
 
 
@@ -335,78 +339,80 @@ class WritePose(WriteConvention):
 class WriteDefocus(_Spelling):
 	"""The CTF's two defocus values, in Ångström, and their angle."""
 
-	source_columns = ("defocus_u", "defocus_v", "defocus_angle")
-	target_columns = ("ctf/df1_A", "ctf/df2_A", "ctf/df_angle_rad")
+	source_columns = Defocus.target_columns
+	target_columns = Defocus.source_columns
 
 	def store(
 		self, canonical: dict[str, ArrowColumn]
 	) -> dict[str, ArrowColumn]:
 		"""Return the angle in radians, where the canonical form has degrees."""
 		spelled = super().store(canonical)
-		spelled["ctf/df_angle_rad"] = radians(canonical["defocus_angle"])
+		spelled[self.target_columns[-1]] = radians(canonical["defocus_angle"])
 		return spelled
 
 
 class WritePhaseShift(_Spelling):
 	"""The phase plate's shift, in radians."""
 
-	source_columns = ("phase_shift",)
-	target_columns = ("ctf/phase_shift_rad",)
+	source_columns = PhaseShift.target_columns
+	target_columns = PhaseShift.source_columns
 
 	def store(
 		self, canonical: dict[str, ArrowColumn]
 	) -> dict[str, ArrowColumn]:
 		"""Return the shift in radians, where the canonical form has degrees."""
-		return {"ctf/phase_shift_rad": radians(canonical["phase_shift"])}
+		(shift,) = self.target_columns
+		return {shift: radians(canonical["phase_shift"])}
 
 
 class WriteOpticsGroup(_Spelling):
 	"""The optics group, as an exposure group counted from zero."""
 
-	source_columns = ("optics_group",)
-	target_columns = ("ctf/exp_group_id",)
+	source_columns = OpticsGroup.target_columns
+	target_columns = OpticsGroup.source_columns
 
 	def store(
 		self, canonical: dict[str, ArrowColumn]
 	) -> dict[str, ArrowColumn]:
 		"""Return the group counted from zero."""
+		(field,) = self.target_columns
 		group = pc.subtract(canonical["optics_group"], pa.scalar(1, pa.int32()))
-		return {"ctf/exp_group_id": pc.cast(group, pa.uint32())}
+		return {field: pc.cast(group, pa.uint32())}
 
 
 class WriteVoltage(_Spelling):
 	"""The accelerating voltage, in kV."""
 
-	source_columns = ("voltage",)
-	target_columns = ("ctf/accel_kv",)
+	source_columns = Voltage.target_columns
+	target_columns = Voltage.source_columns
 
 
 class WriteSphericalAberration(_Spelling):
 	"""The spherical aberration, in mm."""
 
-	source_columns = ("spherical_aberration",)
-	target_columns = ("ctf/cs_mm",)
+	source_columns = SphericalAberration.target_columns
+	target_columns = SphericalAberration.source_columns
 
 
 class WriteAmplitudeContrast(_Spelling):
 	"""The fraction of contrast that is amplitude contrast."""
 
-	source_columns = ("amplitude_contrast",)
-	target_columns = ("ctf/amp_contrast",)
+	source_columns = AmplitudeContrast.target_columns
+	target_columns = AmplitudeContrast.source_columns
 
 
 class WritePixelSize(_Spelling):
 	"""The pixel size of the particle images, in Ångström."""
 
-	source_columns = ("pixel_size",)
-	target_columns = ("blob/psize_A",)
+	source_columns = PixelSize.target_columns
+	target_columns = PixelSize.source_columns
 
 
 class WriteImageSize(_Spelling):
 	"""The box edge, as a square image's shape."""
 
 	source_columns = ("image_size",)
-	target_columns = ("blob/shape",)
+	target_columns = ImageSize.source_columns
 
 	def store(
 		self, canonical: dict[str, ArrowColumn]
@@ -417,7 +423,8 @@ class WriteImageSize(_Spelling):
 		edge = pc.cast(canonical["image_size"], pa.uint32()).to_numpy(
 			zero_copy_only=False
 		)
-		return {"blob/shape": _list(np.column_stack([edge, edge]))}
+		(shape,) = self.target_columns
+		return {shape: _list(np.column_stack([edge, edge]))}
 
 
 def degrees(radians: ArrowColumn) -> ArrowColumn:

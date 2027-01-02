@@ -175,27 +175,38 @@ def test_a_mirrored_transform_is_refused():
 		WritePose().store({"transform": mirror})
 
 
+def _tables(*tables):
+	return [RawTable.of("", pa.table(table)) for table in tables]
+
+
 def _write(tmp_path, *tables):
 	path = tmp_path / "out.cs"
-	CsWriter().write_tables(
-		str(path), [RawTable.of("", pa.table(t)) for t in tables]
-	)
+	CsWriter().write_tables(str(path), _tables(*tables))
 	return path
 
 
 def test_a_cs_holds_one_table(tmp_path):
+	tables = _tables({"a": [1]}, {"b": [2]})
+	writer = CsWriter()
+
 	with pytest.raises(ValueError, match="holds one table"):
-		_write(tmp_path, {"a": [1]}, {"b": [2]})
+		writer.write_tables(str(tmp_path / "out.cs"), tables)
 
 
 def test_a_field_with_an_empty_row_is_refused(tmp_path):
+	tables = _tables({"a": pa.array([1.0, None])})
+	writer = CsWriter()
+
 	with pytest.raises(ValueError, match="Field 'a' has an empty row"):
-		_write(tmp_path, {"a": pa.array([1.0, None])})
+		writer.write_tables(str(tmp_path / "out.cs"), tables)
 
 
 def test_a_field_that_is_not_a_number_or_text_is_refused(tmp_path):
+	tables = _tables({"a": pa.array([0], pa.date32())})
+	writer = CsWriter()
+
 	with pytest.raises(ValueError, match="Field 'a' holds date32"):
-		_write(tmp_path, {"a": pa.array([0], pa.date32())})
+		writer.write_tables(str(tmp_path / "out.cs"), tables)
 
 
 def test_text_is_as_wide_as_its_longest_value_and_keeps_its_uid(tmp_path):
