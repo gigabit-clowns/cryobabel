@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 
-"""Say which of build-and-test's jobs a change reaches.
+"""Say which of CI's jobs a change reaches.
 
     python -m scripts.affected BASE [--main | --everything]
 
@@ -10,7 +10,9 @@ job, and the Python versions and extra cells of the pip matrix.
 On a pull request a job runs when the change reaches what it checks, its own
 definition in the workflow included. On `main` a job runs only for what it
 leaves behind: the Rust caches, rebuilt when their key's inputs change, one
-cell per key, and the coverage SonarQube analyses, when the code changes.
+cell per key; the coverage SonarQube analyses and the benchmarks CodSpeed
+compares with, when the code changes; and the `development` prerelease, when
+what the package ships changes.
 """
 
 from __future__ import annotations
@@ -22,7 +24,7 @@ import subprocess
 
 from scripts.changed import reaches_past
 
-WORKFLOW = ".github/workflows/build-and-test.yml"
+WORKFLOW = ".github/workflows/ci.yml"
 MANIFEST = "pyproject.toml"
 PLANNERS = ("scripts/affected.py", "scripts/changed.py")
 PYTHONS = ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
@@ -41,18 +43,46 @@ INSTALLS = {
 	"lint": ["lint"],
 	"pip": ["test"],
 	"coverage": ["coverage", "test", "develop"],
+	"bench": ["bench", "test", "develop"],
+	"docs": ["docs"],
+	"wheels": ["sdist", "test"],
 }
 
 CACHE_KEY = ("Cargo.toml", "Cargo.lock")
 RUST = ("src/", *CACHE_KEY, "clippy.toml", "rustfmt.toml")
 PACKAGE = ("src/", *CACHE_KEY, "python/", "tests/")
-JOBS = ("cargo", "lint", "pip", "coverage")
+BENCHED = ("src/", *CACHE_KEY, "python/", "benchmarks/")
+DOCUMENTED = (
+	"src/",
+	*CACHE_KEY,
+	"python/",
+	"docs/pdoc/",
+	"docs/logo/",
+	"scripts/docs.py",
+	"README.md",
+)
+PACKAGING = (*CACHE_KEY, "LICENSE")
+SHIPPED = ("src/", "python/", *PACKAGING, "README.md")
+JOBS = ("cargo", "lint", "pip", "coverage", "bench", "docs", "wheels")
+REACHES = (
+	(RUST, {"cargo", "coverage"}),
+	(PACKAGE, {"pip", "coverage"}),
+	(("sonar-project.properties",), {"coverage"}),
+	(BENCHED, {"bench"}),
+	(DOCUMENTED, {"docs"}),
+	(PACKAGING, {"wheels"}),
+)
 BLOCKS = {
 	"build_with_cargo": "cargo",
 	"lint": "lint",
 	"build_with_pip": "pip",
 	"coverage": "coverage",
 	"sonar-scan": "coverage",
+	"benchmarks": "bench",
+	"documentation": "docs",
+	"sdist": "wheels",
+	"wheels": "wheels",
+	"development": None,
 	"all-checks": None,
 }
 JOB = re.compile(r"^ {2}([A-Za-z0-9_-]+):\s*$")
@@ -138,21 +168,19 @@ def _touches(files: list[str], paths: tuple[str, ...]) -> bool:
 def reached(files: list[str], manifest: set[str]) -> set[str]:
 	"""Return the jobs whose checks the changed `files` reach."""
 	jobs = set(manifest) if MANIFEST in files else set()
-	if _touches(files, RUST):
-		jobs |= {"cargo", "coverage"}
-	if _touches(files, PACKAGE):
-		jobs |= {"pip", "coverage"}
-	if _touches(files, ("sonar-project.properties",)):
-		jobs.add("coverage")
+	for paths, named in REACHES:
+		if _touches(files, paths):
+			jobs |= named
 	if "ruff.toml" in files or any(f.endswith((".py", ".pyi")) for f in files):
 		jobs.add("lint")
 	return jobs
 
 
 def on_main(files: list[str], code: set[str]) -> set[str]:
-	"""Return the jobs a push to `main` runs: the caches and SonarQube."""
-	caches = {"cargo", "pip"} if _touches(files, CACHE_KEY) else set()
-	return caches | (code & {"coverage"})
+	"""Return the jobs a push to `main` runs for what they leave behind."""
+	caches = {"cargo", "pip", "docs"} if _touches(files, CACHE_KEY) else set()
+	shipped = {"wheels"} if _touches(files, SHIPPED) else set()
+	return caches | shipped | (code & {"coverage", "bench", "wheels"})
 
 
 def plan(jobs: set[str], full: bool) -> dict[str, str]:

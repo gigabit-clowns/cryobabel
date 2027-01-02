@@ -1,0 +1,35 @@
+name: Compare
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    name: Against starfile and starfile-rs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.14'
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+
+      - name: Install the others
+        run: 'pip install --only-binary :all: --group compare'
+
+      - name: Build the package
+        run: python -m maturin build --release --out dist
+
+      - name: Install the package
+        run: 'pip install --only-binary :all: --no-deps dist/*.whl'
+
+      - name: Read ten million rows through each
+        run: python -m scripts.compare --rows 10000000 >> "$GITHUB_STEP_SUMMARY"
