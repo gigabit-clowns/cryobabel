@@ -91,6 +91,7 @@ jobs:
   wheels:
     name: Build wheels for ${{ matrix.os }} (${{ matrix.architectures }})
     needs: sdist
+    if: ${{ !cancelled() && needs.sdist.result == 'success' }}
     strategy:
       matrix:
         include:
@@ -145,7 +146,9 @@ jobs:
 
   development:
     name: Development prerelease
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: >-
+      !cancelled() && needs.wheels.result == 'success'
+      && github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs:
       - sdist
       - wheels
@@ -171,10 +174,11 @@ jobs:
             --title "Development build" \
             --notes "The head of main, built at $GITHUB_SHA. Not a release."
 
-  # Off until the package name is settled (#40).
   publish:
     name: Publish to PyPI
-    if: false && startsWith(github.ref, 'refs/tags/v')
+    if: >-
+      !cancelled() && needs.wheels.result == 'success'
+      && startsWith(github.ref, 'refs/tags/v')
     needs:
       - sdist
       - wheels

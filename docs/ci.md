@@ -90,6 +90,5 @@ operation in a process of its own; `--svg` redraws the README's charts.
 
 The sdist is built first and every wheel from it, so the sdist is proven to
 build. Wheels are abi3 from 3.10, tested by cibuildwheel on 3.10–3.14. A
-push to `main` replaces the `development` prerelease. Publishing to PyPI,
-by trusted publishing, waits on the package name
-([#40](https://github.com/gigabit-clowns/cryoglot/issues/40)).
+push to `main` replaces the `development` prerelease; a `vX.Y.Z` tag
+publishes to PyPI by trusted publishing, through the `pypi` environment.
