@@ -10,7 +10,7 @@
 Highly performant reader and writer of CryoEM metadata formats (STAR, XMD, SQLite, cryoSPARC), to and from Pandas, Polars or Arrow tables. Rust core, Python API, extensible by design.
 
 <!-- docs-badges:start -->
-[![Build and Test](https://github.com/gigabit-clowns/cryoglot/actions/workflows/build-and-test.yml/badge.svg)](https://github.com/gigabit-clowns/cryoglot/actions/workflows/build-and-test.yml)
+[![CI](https://github.com/gigabit-clowns/cryoglot/actions/workflows/ci.yml/badge.svg)](https://github.com/gigabit-clowns/cryoglot/actions/workflows/ci.yml)
 [![CodSpeed](https://img.shields.io/endpoint?url=https://codspeed.io/badge.json)](https://codspeed.io/gigabit-clowns/cryoglot)
 <!-- docs-badges:end -->
 

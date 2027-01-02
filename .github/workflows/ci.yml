@@ -1,4 +1,4 @@
-name: Build and test
+name: CI
 
 on:
   push:
@@ -13,12 +13,15 @@ on:
 
   pull_request:
 
+  workflow_call:
+
   workflow_dispatch:
 
-# A newer push to a pull request cancels the run it supersedes. A run on main
-# is grouped by its commit, so none cancels another that saves the caches.
+# A newer push to a pull request cancels the run it supersedes. Any other run
+# is grouped by its ref and commit, so none cancels another that saves the
+# caches, and a release's tag never waits on main.
 concurrency:
-  group: build-and-test-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  group: ci-${{ github.ref }}${{ github.event_name != 'pull_request' && format('-{0}', github.sha) || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -33,6 +36,9 @@ jobs:
       lint: ${{ steps.plan.outputs.lint }}
       pip: ${{ steps.plan.outputs.pip }}
       coverage: ${{ steps.plan.outputs.coverage }}
+      bench: ${{ steps.plan.outputs.bench }}
+      docs: ${{ steps.plan.outputs.docs }}
+      wheels: ${{ steps.plan.outputs.wheels }}
       pythons: ${{ steps.plan.outputs.pythons }}
       oldest: ${{ steps.plan.outputs.oldest }}
     steps:
@@ -47,7 +53,9 @@ jobs:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.event.pull_request.base.sha }}
           BEFORE: ${{ github.event.before }}
+          REF_TYPE: ${{ github.ref_type }}
         run: |
+          [[ "$REF_TYPE" == tag ]] && EVENT=release
           case "$EVENT" in
             pull_request) python3 -m scripts.affected "$BASE" ;;
             push) python3 -m scripts.affected "$BEFORE" --main ;;
@@ -227,6 +235,7 @@ jobs:
   sonar-scan:
     name: SonarQube scan
     needs: coverage
+    if: github.ref_type != 'tag'
     runs-on: ubuntu-latest
     steps:
       - name: SonarQube scan
@@ -235,6 +244,213 @@ jobs:
           sonar-token: ${{ secrets.SONAR_TOKEN }}
           coverage-artifact-name: coverage
           coverage-path: coverage
+
+  benchmarks:
+    name: CodSpeed
+    needs: changes
+    if: needs.changes.outputs.bench == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.14'
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+
+      - name: Cache the Rust build
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: bench-ubuntu-latest
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Install the benchmarks
+        run: 'pip install --only-binary :all: --group bench'
+
+      - name: Build the package
+        env:
+          CARGO_TARGET_DIR: ${{ github.workspace }}/target
+        run: python -m maturin build --release --out dist
+
+      - name: Install the package
+        run: 'pip install --only-binary :all: --no-deps dist/*.whl'
+
+      - name: Run the benchmarks
+        uses: CodSpeedHQ/action@01e9a8a1ba73bc29137fe35fcee980e6c565fe16 # v5.8.3
+        with:
+          mode: simulation
+          run: pytest benchmarks --codspeed
+          cache-instruments: ${{ github.ref == 'refs/heads/main' }}
+
+  documentation:
+    name: Documentation
+    needs: changes
+    if: needs.changes.outputs.docs == 'true'
+    runs-on: ubuntu-latest
+    env:
+      RUSTDOCFLAGS: -D warnings
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.15'
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+
+      - name: Cache the Rust build
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: docs
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Install pdoc
+        run: 'pip install --only-binary :all: --group docs'
+
+      - name: Build the package
+        run: python -m maturin build --out dist
+
+      - name: Install the package
+        run: 'pip install --only-binary :all: --no-deps dist/*.whl'
+
+      - name: Build the Python reference
+        run: python -W error -m scripts.docs site
+
+      - name: Build the Rust reference
+        run: |
+          cargo doc --locked --no-deps --document-private-items
+          cp -r target/doc site/rust
+
+      - name: Set up Pages
+        if: github.ref_type == 'tag'
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Keep the site for Pages
+        if: github.ref_type == 'tag'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+
+  sdist:
+    name: Source distribution
+    needs: changes
+    if: needs.changes.outputs.wheels == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.14'
+
+      - name: Build the source distribution
+        run: |
+          python -m pip install --only-binary :all: --group sdist
+          python -m build --sdist
+
+      - name: Keep the source distribution
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: dist-sdist
+          path: dist/cryoglot-*.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+
+  wheels:
+    name: Build wheels for ${{ matrix.os }} (${{ matrix.architectures }})
+    needs: sdist
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            architectures: x86_64
+          - os: ubuntu-24.04-arm
+            architectures: aarch64
+          - os: macos-latest
+            architectures: arm64
+          - os: macos-15-intel
+            architectures: x86_64
+          - os: windows-latest
+            architectures: AMD64
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Fetch the source distribution
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: dist-sdist
+          path: dist
+
+      - name: Find the source distribution
+        id: sdist
+        run: echo "path=$(ls dist/cryoglot-*.tar.gz)" >> "$GITHUB_OUTPUT"
+
+      # The manylinux containers have no Rust.
+      - name: Build and test the wheels
+        uses: pypa/cibuildwheel@c00fd09edf27d24e38c7ca523f71e198115bee93 # v4.4.0
+        with:
+          package-dir: ${{ steps.sdist.outputs.path }}
+          output-dir: wheelhouse
+        env:
+          CIBW_BUILD: cp310-* cp311-* cp312-* cp313-* cp314-*
+          CIBW_SKIP: '*-musllinux_*'
+          CIBW_ARCHS: ${{ matrix.architectures }}
+          CIBW_BEFORE_ALL_LINUX: curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          CIBW_ENVIRONMENT_LINUX: PATH="$HOME/.cargo/bin:$PATH"
+          CIBW_ENVIRONMENT_MACOS: MACOSX_DEPLOYMENT_TARGET=11.0
+          CIBW_TEST_GROUPS: test
+          CIBW_TEST_COMMAND: pytest {project}/tests/python
+
+      - name: Keep the wheels
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: dist-wheels-${{ matrix.os }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+          retention-days: 1
+
+  development:
+    name: Development prerelease
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs:
+      - sdist
+      - wheels
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Fetch the distributions
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          path: dist
+          pattern: dist-*
+          merge-multiple: true
+
+      - name: Replace the development prerelease
+        run: |
+          gh release delete development --cleanup-tag --yes || true
+          gh release create development dist/* \
+            --target "$GITHUB_SHA" \
+            --prerelease \
+            --title "Development build" \
+            --notes "The head of main, built at $GITHUB_SHA. Not a release."
 
   # The one required check. A job the change does not reach is skipped and
   # passes; a job that fails or is cancelled fails this.
@@ -248,10 +464,16 @@ jobs:
       - build_with_pip
       - coverage
       - sonar-scan
+      - benchmarks
+      - documentation
+      - sdist
+      - wheels
     runs-on: ubuntu-latest
     steps:
       - name: Decide whether every check that ran passed
         uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
         with:
           jobs: ${{ toJSON(needs) }}
-          allowed-skips: build_with_cargo, lint, build_with_pip, coverage, sonar-scan
+          allowed-skips: >-
+            build_with_cargo, lint, build_with_pip, coverage, sonar-scan,
+            benchmarks, documentation, sdist, wheels
