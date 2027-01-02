@@ -2,9 +2,10 @@
 
 """What cryoSPARC's field names mean in canonical terms, read only.
 
-A pose is a rotation vector in radians, its direction the axis and its
+A 3D pose is a rotation vector in radians, its direction the axis and its
 length the angle; Relion's `A` is its rotation's transpose, as pyem's
-`csparc2star` takes it, so the rotation is the transform's. A shift is in
+`csparc2star` takes it, so the rotation is the transform's. A 2D pose is
+the angle of a turn in the plane, Relion's psi as pyem takes it. A shift is in
 pixels of the alignment's `psize_A`, and the image index counts from
 zero, as the canonical form does. A path that starts with `>` is
 relative to the cryoSPARC project; the mark is dropped. An exposure group
@@ -31,6 +32,9 @@ if TYPE_CHECKING:
 	from cryoglot.pose import Matrix
 
 _AXES = 3
+_ALIGNMENTS = ("3D", "2D")
+_FIELDS = ("pose", "shift", "psize_A")
+_IMAGE_SIZE = "blob/psize_A"
 
 
 class _Fields(ReadConvention):
@@ -102,29 +106,51 @@ class Coordinates(_Fields):
 
 
 class Pose(_Fields):
-	"""A 3D alignment's rotation vector and shift, as one transform.
+	"""An alignment's rotation and shift, as one transform.
 
-	The shift is in pixels of the alignment's own size, or of the image's
-	where the alignment names none, and is zero where the file has none.
+	A 3D alignment's pose is a rotation vector; a 2D one's is an angle in
+	radians, the rotation vector `(0, 0, angle)`. The shift is in pixels of
+	the alignment's own size, or of the image's where the alignment names
+	none, and is zero where the file has none.
 	"""
 
-	source_columns = (
-		"alignments3D/pose",
-		"alignments3D/shift",
-		"alignments3D/psize_A",
-		"blob/psize_A",
-	)
 	target_columns = ("transform",)
 
+	def __init__(self, alignment: str | None = None) -> None:
+		"""Read `alignment`, "3D" or "2D"; with none, 3D where there is one."""
+		if alignment not in (None, *_ALIGNMENTS):
+			named = ", ".join(_ALIGNMENTS)
+			raise ValueError(f"alignment is one of {named}, not {alignment!r}")
+		self._groups = tuple(
+			f"alignments{name}"
+			for name in _ALIGNMENTS
+			if alignment in (None, name)
+		)
+		fields = (f"{g}/{field}" for g in self._groups for field in _FIELDS)
+		self.source_columns = (*fields, _IMAGE_SIZE)
+
 	def matches(self, raw: RawSchema) -> bool:
-		"""Apply where the rotation vector is there."""
-		return raw.has(self.source_columns[0])
+		"""Apply where the alignment's pose is there."""
+		return any(raw.has(f"{group}/pose") for group in self._groups)
 
 	def load(self, table: pa.Table) -> dict[str, ArrowColumn]:
 		"""Return the rotation as Relion's `A`, the shift in Ångström."""
-		vectors = _rows(table.column(self.source_columns[0]), _AXES)
+		import numpy as np
+
+		group = next(
+			group
+			for group in self._groups
+			if f"{group}/pose" in table.column_names
+		)
+		column = table.column(f"{group}/pose")
+		if group == "alignments3D":
+			vectors = _rows(column, _AXES)
+		else:
+			angles = _double(column).to_numpy(zero_copy_only=False)
+			vectors = np.zeros((len(angles), _AXES))
+			vectors[:, 2] = angles
 		a = rotations(vectors)
-		return {"transform": pose.transforms(a, _origin(table))}
+		return {"transform": pose.transforms(a, _origin(table, group))}
 
 
 class Defocus(_Fields):
@@ -232,10 +258,11 @@ def _rows(column: ArrowColumn, width: int) -> np.ndarray:
 	return np.asarray(flat, dtype=np.float64).reshape(-1, width)
 
 
-def _origin(table: pa.Table) -> tuple[np.ndarray, ...]:
+def _origin(table: pa.Table, group: str) -> tuple[np.ndarray, ...]:
 	import numpy as np
 
-	shift, *sizes = Pose.source_columns[1:]
+	shift = f"{group}/shift"
+	sizes = (f"{group}/psize_A", _IMAGE_SIZE)
 	if shift not in table.column_names:
 		return tuple(np.zeros(table.num_rows) for _ in range(_AXES))
 	size = next((name for name in sizes if name in table.column_names), None)
@@ -279,8 +306,12 @@ def rotations(vectors: np.ndarray) -> Matrix:
 	)
 
 
-def cryosparc_bundle() -> ConventionBundle:
-	"""Return the conventions that read a cryoSPARC `.cs` file."""
+def cryosparc_bundle(alignment: str | None = None) -> ConventionBundle:
+	"""Return the conventions that read a cryoSPARC `.cs` file.
+
+	The pose is the `alignment` named, "3D" or "2D"; with none, the 3D one
+	where the file has it and the 2D one where not.
+	"""
 	return ConventionBundle(
 		"cryosparc",
 		read={
@@ -288,7 +319,7 @@ def cryosparc_bundle() -> ConventionBundle:
 				ImageReference(),
 				MicrographName(),
 				Coordinates(),
-				Pose(),
+				Pose(alignment),
 				Defocus(),
 				PhaseShift(),
 				OpticsGroup(),
