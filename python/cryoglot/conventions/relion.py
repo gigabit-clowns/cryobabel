@@ -9,8 +9,8 @@ from typing import TYPE_CHECKING
 import pyarrow as pa
 import pyarrow.compute as pc
 
-from cryobabel import pose
-from cryobabel.convention import (
+from cryoglot import pose
+from cryoglot.convention import (
 	ArrowColumn,
 	ConventionBundle,
 	ReadConvention,
@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 
 	import numpy as np
 
-	from cryobabel.convention import RawSchema
+	from cryoglot.convention import RawSchema
 
 _INDEX_WIDTH = 6
 _DECIMALS = 5

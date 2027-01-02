@@ -24,27 +24,27 @@ import pdoc.render
 from pdoc.render_helpers import to_html
 from pygments.formatters import HtmlFormatter
 
-import cryobabel as cb
+import cryoglot as cg
 
 ROOT = Path(__file__).resolve().parent.parent
 MODULES = (
-	"cryobabel",
-	"cryobabel.abc",
-	"cryobabel.canonical",
-	"cryobabel.convention",
-	"cryobabel.conventions",
-	"cryobabel.formats",
-	"cryobabel.pose",
-	"cryobabel.registry",
-	"cryobabel.result",
-	"cryobabel.schema",
+	"cryoglot",
+	"cryoglot.abc",
+	"cryoglot.canonical",
+	"cryoglot.convention",
+	"cryoglot.conventions",
+	"cryoglot.formats",
+	"cryoglot.pose",
+	"cryoglot.registry",
+	"cryoglot.result",
+	"cryoglot.schema",
 )
-SOURCE = "https://github.com/gigabit-clowns/cryobabel/blob/main/"
+SOURCE = "https://github.com/gigabit-clowns/cryoglot/blob/main/"
 _REDIRECT = """<!doctype html>
 <meta charset="utf-8">
 <meta http-equiv="refresh" content="0; url=python/">
 <link rel="canonical" href="python/">
-<a href="python/">cryobabel</a>
+<a href="python/">cryoglot</a>
 """
 _LOCAL_LINK = re.compile(r"\]\((?!https?://|#|docs/assets/)([^)]+)\)")
 _BADGES = re.compile(
@@ -73,7 +73,7 @@ def build(site: Path) -> None:
 	)
 	pdoc.render.env.globals.update(
 		root=MODULES[0],
-		version=cb.__version__,
+		version=cg.__version__,
 		readme=readme(),
 		dark_code=HtmlFormatter(style="github-dark").get_style_defs(
 			':root[data-theme="dark"] .pdoc-code'

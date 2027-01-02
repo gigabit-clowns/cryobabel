@@ -8,21 +8,21 @@ import polars as pl
 import pyarrow as pa
 import pytest
 
-import cryobabel as cb
-from cryobabel.conventions.relion import relion4_bundle
-from cryobabel.formats.star import StarReader, StarWriter
+import cryoglot as cg
+from cryoglot.conventions.relion import relion4_bundle
+from cryoglot.formats.star import StarReader, StarWriter
 
 from .support import SUBTOMO, assert_same
 
 
 def test_frames_read_from_a_file_write_back_the_same(tmp_path):
 	out = str(tmp_path / "out.star")
-	source = cb.read(str(SUBTOMO))
+	source = cg.read(str(SUBTOMO))
 	tables = {name: source[name].to_pandas() for name in source.names}
 
-	cb.write(out, tables)
+	cg.write(out, tables)
 
-	again = cb.read(out)
+	again = cg.read(out)
 	for name, frame in tables.items():
 		assert_same(again[name].to_pandas(), frame)
 
@@ -38,11 +38,11 @@ def test_frames_built_in_memory_write_a_star_file(tmp_path):
 		}
 	)
 
-	cb.write(out, {"particles": particles})
+	cg.write(out, {"particles": particles})
 
-	again = cb.read(out)["particles"].to_pandas()
+	again = cg.read(out)["particles"].to_pandas()
 	assert again["coord_x"].tolist() == [100.0, 200.0]
-	assert cb.read(out).raw.to_pandas()["_rlnImageName"].tolist() == [
+	assert cg.read(out).raw.to_pandas()["_rlnImageName"].tolist() == [
 		"000001@stack.mrcs",
 		"000002@stack.mrcs",
 	]
@@ -52,20 +52,20 @@ def test_polars_frames_write_as_well(tmp_path):
 	out = str(tmp_path / "out.star")
 	particles = pl.DataFrame({"image_path": ["a.mrcs"], "image_index": [0]})
 
-	cb.write(out, {"particles": particles})
+	cg.write(out, {"particles": particles})
 
-	again = cb.read(out)["particles"].to_polars()
+	again = cg.read(out)["particles"].to_polars()
 	assert again.select(particles.columns).equals(particles)
 
 
 def test_frames_with_optics_reach_a_format_with_no_optics_table(tmp_path):
 	out = str(tmp_path / "out.xmd")
-	source = cb.read(str(SUBTOMO))
+	source = cg.read(str(SUBTOMO))
 	tables = {name: source[name].to_pandas() for name in source.names}
 
-	cb.write(out, tables)
+	cg.write(out, tables)
 
-	again = cb.read(out)["particles"].to_pandas()
+	again = cg.read(out)["particles"].to_pandas()
 	reference = ["image_path", "image_index"]
 	assert_same(again[reference], tables["particles"][reference])
 
@@ -114,7 +114,7 @@ def test_frames_that_are_not_canonical_are_refused(
 	out = str(tmp_path / "out.star")
 
 	with pytest.raises(error, match=message):
-		cb.write(out, tables)
+		cg.write(out, tables)
 
 
 _POSIX_ONLY = pytest.mark.skipif(os.name == "nt", reason="POSIX file modes")
@@ -126,7 +126,7 @@ def test_a_file_written_over_keeps_its_mode(tmp_path):
 	out.write_text("")
 	out.chmod(0o640)
 
-	cb.read(str(SUBTOMO)).write(str(out))
+	cg.read(str(SUBTOMO)).write(str(out))
 
 	assert stat.S_IMODE(out.stat().st_mode) == 0o640
 
@@ -137,7 +137,7 @@ def test_a_new_file_takes_a_new_files_mode(tmp_path):
 	umask = os.umask(0)
 	os.umask(umask)
 
-	cb.read(str(SUBTOMO)).write(str(out))
+	cg.read(str(SUBTOMO)).write(str(out))
 
 	assert stat.S_IMODE(out.stat().st_mode) == 0o666 & ~umask
 
@@ -148,19 +148,19 @@ def test_arrow_tables_write_as_well(tmp_path):
 		{"image_path": ["a.mrcs", "a.mrcs"], "image_index": [0, 1]}
 	)
 
-	cb.write(out, {"particles": particles})
+	cg.write(out, {"particles": particles})
 
-	again = cb.read(out)["particles"].to_arrow()
+	again = cg.read(out)["particles"].to_arrow()
 	assert again.column("image_index").to_pylist() == [0, 1]
 
 
 def test_frames_write_through_the_writer_and_bundle_named(tmp_path):
 	out = str(tmp_path / "out.txt")
-	source = cb.read(str(SUBTOMO))
+	source = cg.read(str(SUBTOMO))
 	tables = {name: source[name].to_pandas() for name in source.names}
 
-	cb.write(out, tables, writer=StarWriter(), bundle=relion4_bundle())
+	cg.write(out, tables, writer=StarWriter(), bundle=relion4_bundle())
 
-	again = cb.read(out, reader=StarReader(), bundle=relion4_bundle())
+	again = cg.read(out, reader=StarReader(), bundle=relion4_bundle())
 	for name, frame in tables.items():
 		assert_same(again[name].to_pandas(), frame)

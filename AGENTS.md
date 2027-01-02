@@ -1,4 +1,4 @@
-# Working on cryobabel
+# Working on cryoglot
 
 Reads and writes CryoEM metadata — Relion STAR, Xmipp XMD, SQLite,
 cryoSPARC `.cs` and `.csv`, FREALIGN `.par` —
@@ -24,7 +24,7 @@ the REX suite (gigabit-clowns), but depends on nothing else in it.
 | `src/error.rs` | `Error`, carrying the path and the line |
 | `src/text/` | Format-agnostic: `Token`, `Lexer`, the line-at-a-time `Parser`, `ArrowSink` (rows ↔ `Utf8` batches) |
 | `src/star/` | STAR's lexer and writer, and `read_tables` / `Chunks` |
-| `python/cryobabel/abc.py` | `Reader` and `Writer` |
+| `python/cryoglot/abc.py` | `Reader` and `Writer` |
 | `…/registry.py` | `MetadataRegistry`: picks reader, writer and bundles |
 | `…/schema.py`, `canonical.py` | The canonical columns and tables, from `docs/canonical.md` |
 | `…/pose.py` | The canonical transform, and Relion's angles to and from it |
@@ -69,7 +69,7 @@ operation, and maps `Error` to an `OSError` subclass (I/O), `ValueError`
 
 ```bash
 pip install --group develop    # maturin and pyarrow
-maturin develop                # the extension, into python/cryobabel/
+maturin develop                # the extension, into python/cryoglot/
 pip install --group test --group lint --group docs
 pytest tests/python/
 cargo test
@@ -89,7 +89,7 @@ must stay off in `Cargo.toml`: with it, `cargo test` does not link.
 - Tabs in Python and Rust, counted as four columns of 80; spaces in YAML
   (two), TOML (four) and Markdown code blocks. `.editorconfig`,
   `rustfmt.toml` and `ruff.toml` are the authority; CI enforces them.
-- Examples import the package as `cb`.
+- Examples import the package as `cg`.
 - Every source file, tests included, opens with
   `# SPDX-License-Identifier: LGPL-2.1-or-later` (`// ` in Rust; after the
   shebang in shell).

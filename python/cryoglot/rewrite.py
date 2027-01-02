@@ -10,9 +10,9 @@ from typing import TYPE_CHECKING
 
 import pyarrow as pa
 
-from cryobabel._arrow import as_arrow_table
-from cryobabel.convention import RawTable
-from cryobabel.editing import (
+from cryoglot._arrow import as_arrow_table
+from cryoglot.convention import RawTable
+from cryoglot.editing import (
 	Edit,
 	Mask,
 	Positions,
@@ -22,7 +22,7 @@ from cryobabel.editing import (
 	shown,
 	streamed,
 )
-from cryobabel.engine import (
+from cryoglot.engine import (
 	in_context,
 	owned,
 	produced_tables,
@@ -31,9 +31,9 @@ from cryobabel.engine import (
 	write_canonical,
 	written_from,
 )
-from cryobabel.join import joined_all
-from cryobabel.reading import block_chunks, narrowed
-from cryobabel.writing import folded, folds, replaced, typed
+from cryoglot.join import joined_all
+from cryoglot.reading import block_chunks, narrowed
+from cryoglot.writing import folded, folds, replaced, typed
 
 if TYPE_CHECKING:
 	from collections.abc import Iterable, Iterator
@@ -41,16 +41,16 @@ if TYPE_CHECKING:
 	import pandas as pd
 	import polars as pl
 
-	from cryobabel.abc import Writer
-	from cryobabel.convention import (
+	from cryoglot.abc import Writer
+	from cryoglot.convention import (
 		ArrowColumn,
 		ConventionBundle,
 		RawSchema,
 		ReadConvention,
 	)
-	from cryobabel.reading import Reading
-	from cryobabel.registry import MetadataRegistry
-	from cryobabel.schema import Relation, TableSchema
+	from cryoglot.reading import Reading
+	from cryoglot.registry import MetadataRegistry
+	from cryoglot.schema import Relation, TableSchema
 
 	Updates = pa.Table | pd.DataFrame | pl.DataFrame
 

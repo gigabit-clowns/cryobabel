@@ -2,7 +2,7 @@
 
 import pytest
 
-from cryobabel.convention import (
+from cryoglot.convention import (
 	ConventionBundle,
 	RawSchema,
 	ReadConvention,

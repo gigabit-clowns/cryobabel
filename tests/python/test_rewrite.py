@@ -8,18 +8,18 @@ import pandas as pd
 import pyarrow as pa
 import pytest
 
-import cryobabel as cb
-from cryobabel import pose
-from cryobabel.abc import Writer
-from cryobabel.convention import ConventionBundle, RawTable
-from cryobabel.conventions.relion import (
+import cryoglot as cg
+from cryoglot import pose
+from cryoglot.abc import Writer
+from cryoglot.convention import ConventionBundle, RawTable
+from cryoglot.conventions.relion import (
 	WriteImageReference,
 	relion4_bundle,
 )
-from cryobabel.formats.star import StarReader, StarWriter
-from cryobabel.registry import MetadataRegistry
-from cryobabel.result import RawResult
-from cryobabel.rewrite import Rewrite
+from cryoglot.formats.star import StarReader, StarWriter
+from cryoglot.registry import MetadataRegistry
+from cryoglot.result import RawResult
+from cryoglot.rewrite import Rewrite
 
 from .support import CS, POLISHED, STAR, SUBTOMO, assert_same, mylab
 
@@ -84,7 +84,7 @@ def _written(view, out, rows_per_chunk):
 def test_a_file_written_in_chunks_is_the_file_written_whole(
 	tmp_path, monkeypatch, source, suffix, name, edit
 ):
-	view = edit(cb.read(str(source))[name])
+	view = edit(cg.read(str(source))[name])
 
 	chunked = _written(view, tmp_path / f"c{suffix}", 2)
 	monkeypatch.setattr(StarWriter, "write_chunks", Writer.write_chunks)
@@ -122,7 +122,7 @@ def _two_settings(tmp_path):
 def test_relion30_with_two_settings_writes_in_chunks_as_whole(
 	tmp_path, monkeypatch, edit
 ):
-	view = edit(cb.read(str(_two_settings(tmp_path)))["particles"])
+	view = edit(cg.read(str(_two_settings(tmp_path)))["particles"])
 
 	chunked = _written(view, tmp_path / "c.star", 2)
 	monkeypatch.setattr(StarWriter, "write_chunks", Writer.write_chunks)
@@ -130,7 +130,7 @@ def test_relion30_with_two_settings_writes_in_chunks_as_whole(
 	whole = _written(view, tmp_path / "w.star", 10**9)
 
 	assert chunked == whole
-	groups = cb.read(str(tmp_path / "c.star"))["optics"].to_pandas()
+	groups = cg.read(str(tmp_path / "c.star"))["optics"].to_pandas()
 	assert groups["optics_group"].tolist() == [1, 2]
 
 
@@ -148,7 +148,7 @@ def test_relion30_with_two_settings_writes_in_chunks_as_whole(
 def test_a_streamed_write_never_reads_the_source_whole(
 	tmp_path, monkeypatch, source, edit
 ):
-	view = edit(cb.read(str(source))["particles"])
+	view = edit(cg.read(str(source))["particles"])
 
 	with monkeypatch.context() as patched:
 		patched.setattr(RawResult, "_reread", _refused)
@@ -183,7 +183,7 @@ def test_rows_that_do_not_fit_a_streamed_table_leave_no_file(
 	tmp_path, edit, message
 ):
 	out = str(tmp_path / "out.star")
-	view = edit(cb.read(str(SUBTOMO))["particles"])
+	view = edit(cg.read(str(SUBTOMO))["particles"])
 
 	with pytest.raises(ValueError, match=message):
 		view.write(out)
@@ -227,7 +227,7 @@ def test_a_star_file_written_in_chunks_reads_back_whole(tmp_path):
 		],
 	)
 
-	again = cb.read(str(out)).raw
+	again = cg.read(str(out)).raw
 	assert again.names == ("a", "b")
 	assert again["a"].to_arrow().column("_rlnA").to_pylist() == ["1", "2", "3"]
 	assert again["b"].to_arrow().num_rows == 0
@@ -260,7 +260,7 @@ def test_a_write_reads_its_source_chunk_size_rows_at_a_time(
 		return chunks(raw, size, columns, through)
 
 	monkeypatch.setattr(RawResult, "_chunks", counted)
-	cb.read(str(SUBTOMO))["particles"].write(
+	cg.read(str(SUBTOMO))["particles"].write(
 		str(tmp_path / "out.star"), chunk_size=7
 	)
 
@@ -270,7 +270,7 @@ def test_a_write_reads_its_source_chunk_size_rows_at_a_time(
 @pytest.mark.parametrize("size", [0, -1], ids=["zero", "negative"])
 def test_a_write_of_chunks_of_no_rows_is_refused(tmp_path, size):
 	out = tmp_path / "out.star"
-	source = cb.read(str(SUBTOMO))
+	source = cg.read(str(SUBTOMO))
 
 	with pytest.raises(ValueError, match="at least one row"):
 		source.write(str(out), chunk_size=size)
@@ -301,10 +301,10 @@ def _psi_only(tmp_path):
 
 def test_blocks_no_convention_fills_reach_a_file_of_the_same_format(tmp_path):
 	out = tmp_path / "out.star"
-	source = cb.read(str(STAR / "postprocess.star"))
+	source = cg.read(str(STAR / "postprocess.star"))
 
 	source.write(str(out))
-	again = cb.read(str(out)).raw
+	again = cg.read(str(out)).raw
 
 	assert again.names == ("general", "fsc", "guinier")
 	for name, frame in _frames(source.raw).items():
@@ -315,23 +315,23 @@ def test_a_file_written_over_itself_keeps_every_block(tmp_path):
 	path = tmp_path / "postprocess.star"
 	shutil.copy(STAR / "postprocess.star", path)
 
-	cb.read(str(path)).write(str(path))
+	cg.read(str(path)).write(str(path))
 
-	assert cb.read(str(path)).raw.names == ("general", "fsc", "guinier")
+	assert cg.read(str(path)).raw.names == ("general", "fsc", "guinier")
 
 
 def test_a_second_block_of_particles_is_not_lost(tmp_path):
 	out = tmp_path / "out.star"
 
-	cb.read(str(STAR / "rln3.1_data_style.star")).write(str(out))
+	cg.read(str(STAR / "rln3.1_data_style.star")).write(str(out))
 
-	assert "block_3" in cb.read(str(out)).raw.names
+	assert "block_3" in cg.read(str(out)).raw.names
 
 
 def test_a_write_that_would_hold_nothing_raises_and_leaves_the_file(tmp_path):
 	out = tmp_path / "out.xmd"
 	out.write_text("kept")
-	source = cb.read(str(STAR / "postprocess.star"))
+	source = cg.read(str(STAR / "postprocess.star"))
 
 	with pytest.raises(ValueError, match="Nothing of"):
 		source.write(str(out))
@@ -345,7 +345,7 @@ def _turned(psi):
 
 
 def test_an_in_plane_angle_reads_on_its_own(tmp_path):
-	df = cb.read(_psi_only(tmp_path))["particles"].to_pandas()
+	df = cg.read(_psi_only(tmp_path))["particles"].to_pandas()
 
 	rot, tilt, psi = pose.euler(df["transform"])
 
@@ -355,11 +355,11 @@ def test_an_in_plane_angle_reads_on_its_own(tmp_path):
 
 def test_an_update_to_a_pose_reaches_the_file(tmp_path):
 	out = tmp_path / "out.star"
-	particles = cb.read(_psi_only(tmp_path))["particles"]
+	particles = cg.read(_psi_only(tmp_path))["particles"]
 
 	particles.updated(_turned([99.0, 98.0])).write(str(out))
 
-	again = cb.read(str(out)).raw["particles"].to_pandas()
+	again = cg.read(str(out)).raw["particles"].to_pandas()
 	assert again["_rlnAnglePsi"].tolist() == ["99", "98"]
 	assert again["_rlnOriginXAngst"].tolist() == ["0", "0"]
 
@@ -368,7 +368,7 @@ def test_an_update_no_convention_writes_raises(tmp_path):
 	images = ConventionBundle(
 		"images", write={"particles": [WriteImageReference()]}
 	)
-	particles = cb.read(_psi_only(tmp_path))["particles"]
+	particles = cg.read(_psi_only(tmp_path))["particles"]
 	out = str(tmp_path / "out.star")
 	edited = particles.updated(_turned([99.0, 98.0]))
 
@@ -378,35 +378,35 @@ def test_an_update_no_convention_writes_raises(tmp_path):
 
 def test_two_extensions_of_one_writer_are_one_format(tmp_path):
 	source = tmp_path / "s.sqlite"
-	cb.read(str(STAR / "relion3.1_subtomo.star")).raw.write(str(source))
+	cg.read(str(STAR / "relion3.1_subtomo.star")).raw.write(str(source))
 	relion = relion4_bundle()
 
-	cb.read(str(source), bundle=relion).write(
+	cg.read(str(source), bundle=relion).write(
 		str(tmp_path / "t.db"), bundle=relion
 	)
 
-	again = cb.read(str(tmp_path / "t.db")).raw["particles"].to_pandas()
-	before = cb.read(str(source)).raw["particles"].to_pandas()
+	again = cg.read(str(tmp_path / "t.db")).raw["particles"].to_pandas()
+	before = cg.read(str(source)).raw["particles"].to_pandas()
 	assert set(again.columns) == set(before.columns)
 
 
 def test_a_writer_named_as_the_registered_one_is_the_same_format(tmp_path):
 	out = tmp_path / "out.star"
 
-	cb.read(str(STAR / "one_loop.star")).write(str(out), writer=StarWriter())
+	cg.read(str(STAR / "one_loop.star")).write(str(out), writer=StarWriter())
 
-	assert "_rlnCtfImage" in cb.read(str(out)).raw.to_pandas().columns
+	assert "_rlnCtfImage" in cg.read(str(out)).raw.to_pandas().columns
 
 
 def test_a_missing_number_survives_a_round_trip(tmp_path):
 	out = tmp_path / "out.star"
-	particles = cb.read(str(STAR / "relion3.1_subtomo.star"))["particles"]
+	particles = cg.read(str(STAR / "relion3.1_subtomo.star"))["particles"]
 	updates = particles.to_pandas()[["coord_x"]]
 	updates.loc[0, "coord_x"] = math.nan
 
 	particles.updated(updates).write(str(out))
 
-	again = cb.read(str(out))["particles"].to_pandas()
+	again = cg.read(str(out))["particles"].to_pandas()
 	assert math.isnan(again["coord_x"][0])
 	assert again["coord_x"][1] == updates["coord_x"][1]
 
@@ -415,7 +415,7 @@ def test_an_empty_angle_in_a_file_is_no_turn(tmp_path):
 	path = tmp_path / "empty.star"
 	path.write_text(PSI_ONLY.replace("10.0 1.0", '"" 1.0'))
 
-	df = cb.read(str(path))["particles"].to_pandas()
+	df = cg.read(str(path))["particles"].to_pandas()
 
 	_, _, psi = pose.euler(df["transform"])
 	assert psi.tolist() == pytest.approx([0.0, 20.0])
@@ -423,13 +423,13 @@ def test_an_empty_angle_in_a_file_is_no_turn(tmp_path):
 
 def test_a_null_pose_is_written_empty(tmp_path):
 	out = tmp_path / "out.star"
-	particles = cb.read(_psi_only(tmp_path))["particles"]
+	particles = cg.read(_psi_only(tmp_path))["particles"]
 	updates = _turned([99.0, 98.0])
 	nulled = pa.array([None, updates.column(0)[1].as_py()], pose.TRANSFORM)
 
 	particles.updated(pa.table({"transform": nulled})).write(str(out))
 
-	again = cb.read(str(out)).raw["particles"].to_pandas()
+	again = cg.read(str(out)).raw["particles"].to_pandas()
 	assert again["_rlnAnglePsi"].tolist() == ["", "98"]
 
 
@@ -446,12 +446,12 @@ def test_carry_says_whether_what_no_convention_covers_reaches_the_file(
 	tmp_path, suffix, carry, kept
 ):
 	out = tmp_path / f"out{suffix}"
-	source = cb.read(str(STAR / "relion3.1_subtomo.star"))
+	source = cg.read(str(STAR / "relion3.1_subtomo.star"))
 	before = source.raw["particles"].to_pandas()["_rlnCtfImage"]
 
 	source.write(str(out), carry=carry)
 
-	written = cb.read(str(out)).raw["particles"].to_pandas()
+	written = cg.read(str(out)).raw["particles"].to_pandas()
 	assert ("_rlnCtfImage" in written.columns) is kept
 	if kept:
 		assert written["_rlnCtfImage"].tolist() == before.tolist()
@@ -459,7 +459,7 @@ def test_carry_says_whether_what_no_convention_covers_reaches_the_file(
 
 def test_blocks_no_convention_fills_are_left_out_with_carry_false(tmp_path):
 	out = tmp_path / "out.star"
-	source = cb.read(str(STAR / "postprocess.star"))
+	source = cg.read(str(STAR / "postprocess.star"))
 
 	with pytest.raises(ValueError, match="Nothing of"):
 		source.write(str(out), carry=False)
@@ -475,10 +475,10 @@ class _Recorder(Writer):
 
 
 def _rewritten(name, tmp_path):
-	source = cb.read(str(STAR / name))
+	source = cg.read(str(STAR / name))
 	out = tmp_path / "out.star"
 	source.write(str(out))
-	return source, cb.read(str(out))
+	return source, cg.read(str(out))
 
 
 def test_a_canonical_table_writes_back_the_same(tmp_path):
@@ -501,7 +501,7 @@ def test_every_canonical_table_becomes_its_own_block(tmp_path):
 
 
 def test_a_pose_is_written_as_relion_spells_it(tmp_path):
-	source = cb.read(str(STAR / "relion3.1_subtomo.star"))
+	source = cg.read(str(STAR / "relion3.1_subtomo.star"))
 	particles = source["particles"]
 	before = source.raw["particles"].to_pandas()
 	a, origin = pose.relion(particles.to_pandas()["transform"])
@@ -509,7 +509,7 @@ def test_a_pose_is_written_as_relion_spells_it(tmp_path):
 	out = tmp_path / "out.star"
 
 	particles.updated(pa.table({"transform": moved})).write(str(out))
-	raw = cb.read(str(out)).raw["particles"].to_pandas()
+	raw = cg.read(str(out)).raw["particles"].to_pandas()
 
 	assert float(raw["_rlnOriginXAngst"][0]) == pytest.approx(
 		float(before["_rlnOriginXAngst"][0]) + 1.5, abs=1e-5
@@ -561,7 +561,7 @@ def test_a_number_is_written_as_short_as_it_can_be(tmp_path):
 
 
 def test_a_bundle_of_your_own_writes_instead(tmp_path):
-	source = cb.read(str(STAR / "one_loop.star"))
+	source = cg.read(str(STAR / "one_loop.star"))
 	coordinates_only = ConventionBundle(
 		"mylab",
 		write={
@@ -575,7 +575,7 @@ def test_a_bundle_of_your_own_writes_instead(tmp_path):
 	out = tmp_path / "out.star"
 
 	source.write(str(out), bundle=coordinates_only)
-	df = cb.read(str(out)).raw.to_pandas()
+	df = cg.read(str(out)).raw.to_pandas()
 
 	assert df["_rlnCoordinateX"].tolist()[:2] == ["1572.444", "1507.5"]
 	assert df["_rlnImageName"].tolist() == (
@@ -599,7 +599,7 @@ def test_a_destination_of_another_format_carries_nothing_over(tmp_path):
 
 
 def test_a_table_no_convention_writes_says_so(tmp_path):
-	source = cb.read(str(STAR / "one_loop.star"))
+	source = cg.read(str(STAR / "one_loop.star"))
 
 	nothing = ConventionBundle("none")
 
@@ -609,33 +609,33 @@ def test_a_table_no_convention_writes_says_so(tmp_path):
 
 def test_a_write_takes_several_bundles_too(tmp_path):
 	out = tmp_path / "out.star"
-	source = cb.read(str(SUBTOMO))
+	source = cg.read(str(SUBTOMO))
 
 	source.write(str(out), bundle=[mylab(), relion4_bundle()])
 
 	assert_same(
-		cb.read(str(out))["particles"].to_pandas(),
+		cg.read(str(out))["particles"].to_pandas(),
 		source["particles"].to_pandas(),
 	)
 
 
 def test_a_joined_view_writes_its_own_columns_back(tmp_path):
 	out = tmp_path / "out.star"
-	source = cb.read(str(SUBTOMO))
+	source = cg.read(str(SUBTOMO))
 	view = source.joined("particles")
 	flat = view.to_pandas()
 	flat["coord_x"] += 1.0
 
 	view.updated(flat).write(str(out))
 
-	again = cb.read(str(out))
+	again = cg.read(str(out))
 	moved = again["particles"].to_pandas()["coord_x"].tolist()
 	assert moved == pytest.approx(flat["coord_x"].tolist())
 	assert_same(again["optics"].to_pandas(), source["optics"].to_pandas())
 
 
 def test_a_joined_view_refuses_a_change_to_the_table_it_points_at(tmp_path):
-	view = cb.read(str(SUBTOMO)).joined("particles")
+	view = cg.read(str(SUBTOMO)).joined("particles")
 	flat = view.to_pandas()
 	flat["pixel_size"] = 6.0
 	out = str(tmp_path / "out.star")

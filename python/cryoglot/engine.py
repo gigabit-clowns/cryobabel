@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 		Sequence,
 	)
 
-	from cryobabel.convention import (
+	from cryoglot.convention import (
 		ArrowColumn,
 		ConventionBundle,
 		RawSchema,
@@ -26,7 +26,7 @@ if TYPE_CHECKING:
 		ReadConvention,
 		WriteConvention,
 	)
-	from cryobabel.schema import (
+	from cryoglot.schema import (
 		ColumnDescriptor,
 		Schema,
 		TableSchema,

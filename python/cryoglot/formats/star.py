@@ -6,20 +6,20 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from cryobabel._arrow import (
+from cryoglot._arrow import (
 	columns_to_pyarrow,
 	to_pyarrow_table,
 	to_record_batches,
 )
-from cryobabel._core import (
+from cryoglot._core import (
 	_star_read_chunks,
 	_star_read_headers,
 	_star_read_tables,
 	_star_stream,
 	_star_write,
 )
-from cryobabel.abc import Reader, Writer
-from cryobabel.convention import RawSchema, RawTable
+from cryoglot.abc import Reader, Writer
+from cryoglot.convention import RawSchema, RawTable
 
 if TYPE_CHECKING:
 	from collections.abc import Iterable, Iterator, Set

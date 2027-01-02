@@ -210,7 +210,7 @@ jobs:
           cargo llvm-cov clean --workspace
           cargo test --locked
           .venv/bin/maturin develop
-          .venv/bin/pytest tests/python --cov=cryobabel --cov-report=xml:coverage/python.xml
+          .venv/bin/pytest tests/python --cov=cryoglot --cov-report=xml:coverage/python.xml
           cargo llvm-cov report --lcov --output-path coverage/rust.lcov
 
       - name: Report clippy's findings
