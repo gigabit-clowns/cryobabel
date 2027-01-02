@@ -56,6 +56,14 @@ class ReadConvention(ABC):
 	def load(self, table: pa.Table) -> dict[str, ArrowColumn]:
 		"""Return the canonical columns, keyed by canonical name."""
 
+	def reads(self, raw: RawSchema) -> tuple[str, ...]:
+		"""Name the columns of `raw` a load draws on, where it matches.
+
+		A write that spells anew what this convention produced drops these
+		and carries the rest. The default is every one of `source_columns`.
+		"""
+		return self.source_columns
+
 	def in_context(self, chunks: Iterable[pa.Table]) -> ReadConvention:
 		"""Return this convention as it loads any part of one raw table.
 

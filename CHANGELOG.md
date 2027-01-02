@@ -3,7 +3,7 @@ First release: read and write CryoEM metadata as pandas, polars or Arrow.
 ### New
 - `cg.read(path)`: STAR, Xmipp XMD (`.xmd`, `.doc`, `.pos`, `.sel`) and SQLite, under canonical column names, typed.
 - A particle's pose is one 3x4 `transform`, Scipion's with the shift in Ångström; `cryoglot.pose` gives matrices or Relion's angles.
-- cryoSPARC `.cs` read: 3D or 2D poses and shifts, exposure groups as optics; converts to Relion.
+- cryoSPARC `.cs` read and written: 3D or 2D poses and shifts, exposure groups as optics; converts to and from Relion.
 - cryoSPARC v0.65 `.csv` read: poses, shifts and CTF, each microscope setting an optics group; converts to Relion.
 - FREALIGN `.par` read: poses, shifts and defocus, in the stack `frealign_bundle(stack=...)` names; converts to Relion.
 - A particle's CTF (`defocus_u`, `defocus_v`, `defocus_angle`, `phase_shift`), from Relion and cryoSPARC, and written to Relion.

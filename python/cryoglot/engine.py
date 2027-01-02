@@ -155,7 +155,7 @@ def _rewritten(
 		column
 		for convention in matching
 		if consumed.issuperset(convention.target_columns)
-		for column in convention.source_columns
+		for column in convention.reads(raw)
 	}
 
 

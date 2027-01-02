@@ -119,6 +119,7 @@ class ReadConvention(ABC):
     target_columns: tuple[str, ...]   # canonical columns produced
     def matches(self, raw: RawSchema) -> bool: ...
     def load(self, table: pa.Table) -> dict[str, ArrowColumn]: ...
+    def reads(self, raw: RawSchema) -> tuple[str, ...]: ...    # default source_columns
     def in_context(self, chunks: Iterable[pa.Table]) -> ReadConvention: ...
 
 class WriteConvention(ABC):
@@ -146,7 +147,9 @@ The same column in conventions of different tables is no collision
 (`optics_group` belongs to both `particles` and `optics`).
 
 `matches()` decides from `source_columns` only, as every shipped convention
-does; a narrowed read depends on it.
+does; a narrowed read depends on it. `reads(raw)` names the columns a load of
+`raw` draws on, which a write spelling its output anew drops: cryoSPARC's pose
+lists both alignments but reads one, and the other is carried.
 
 A reader and a writer (`abc.py`):
 
@@ -361,7 +364,7 @@ cg.write("new.star", {"particles": frame})  # canonical tables from memory
 | `.star` | `StarReader` / `StarWriter` | `relion4`, then `relion3` (read only) |
 | `.xmd`, `.doc`, `.pos`, `.sel` | `StarReader` / `StarWriter(header=HEADER)` | `xmipp` |
 | `.sqlite`, `.db` | `SqliteReader` / `SqliteWriter` | — |
-| `.cs` | `CsReader` / — | `cryosparc` (read only) |
+| `.cs` | `CsReader` / `CsWriter` | `cryosparc` |
 | `.csv` | `CsvReader` / — | `cryosparc_csv` (read only) |
 | `.par` | `ParReader` / — | `frealign` (read only; `frealign_bundle(stack=...)` names the stack) |
 

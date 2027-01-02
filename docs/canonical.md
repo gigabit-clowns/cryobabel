@@ -126,7 +126,11 @@ where a block has no `_rlnOpticsGroup`.
 
 ## cryoSPARC
 
-Read only (`conventions/cryosparc.py`).
+Read and written (`conventions/cryosparc.py`). A write gives every number
+in single precision, the optics on each particle's row, the pose as
+`alignments3D` in pixels of `pixel_size`, and paths with no `>`. The
+coordinates are not written: a fraction of the micrograph needs its shape,
+which the canonical form does not hold.
 
 | Canonical | cryoSPARC | Note |
 |---|---|---|
