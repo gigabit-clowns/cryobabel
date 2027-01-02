@@ -1,4 +1,4 @@
-## 1.0.0 — 2027-01-02
+## 0.1.0 — 2027-01-02
 
 First release: read and write CryoEM metadata as pandas, polars or Arrow.
 
