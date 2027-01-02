@@ -5,7 +5,8 @@
 | `build-and-test.yml` | PRs, pushes to `main` that touch code, on demand | `changes` decides which of `lint`, `build_with_cargo`, `build_with_pip`, `coverage` and `sonar-scan` run; `all-checks` sums them up |
 | `benchmarks.yml` | PRs and `main` touching code; `compare` on demand | CodSpeed benchmarks; the starfile/starfile-rs comparison |
 | `codeql.yml` | PRs, `main`, Mondays | CodeQL over the workflows, Python and Rust, without a build |
-| `release.yml` | packaging changes, `main`, `vX.Y.Z` tags | sdist, abi3 wheels per platform, the `development` prerelease |
+| `release.yml` | packaging changes, `main`, `vX.Y.Z` tags | sdist, abi3 wheels per platform, the `development` prerelease; a tag publishes to PyPI |
+| `new-release.yml` | on demand, `patch`, `minor` or `major` | raises the version, tags, and makes the GitHub release from the changelog |
 | `documentation.yml` | PRs and `main` touching the docs' sources, `vX.Y.Z` tags | builds the Python (pdoc) and Rust (`cargo doc`) references; a tag publishes them to GitHub Pages |
 | `keep-caches-warm.yml` | every morning, and on a change to itself | reads every Rust cache so none expires |
 | `clean-up-caches.yml` | after a workflow that writes caches runs on `main`, on demand | deletes the caches a newer one replaced |
@@ -91,4 +92,12 @@ operation in a process of its own; `--svg` redraws the README's charts.
 The sdist is built first and every wheel from it, so the sdist is proven to
 build. Wheels are abi3 from 3.10, tested by cibuildwheel on 3.10–3.14. A
 push to `main` replaces the `development` prerelease; a `vX.Y.Z` tag
-publishes to PyPI by trusted publishing, through the `pypi` environment.
+publishes to PyPI by trusted publishing, through the `pypi` environment,
+and attaches the distributions to the tag's GitHub release.
+
+`new-release.yml`, run on `main`, raises the part of the version it is
+given in `Cargo.toml` and `Cargo.lock`, moves `CHANGELOG.md` into the notes
+of the release and empties it, and pushes that commit and its tag to `main`
+as the W2W app, which the ruleset lets past. A tag pushed by the app, unlike
+one pushed with `GITHUB_TOKEN`, starts `release.yml` and `documentation.yml`.
+An empty changelog stops it before anything changes.

@@ -168,7 +168,8 @@ Every word here is read by every agent on every task, so:
 - A change a user would notice adds a line to `CHANGELOG.md`; refactors,
   tests and workflows do not. The changelog holds the next release only, in
   the shape of its notes: a summary sentence, then `### New`, `### Changed`,
-  `### Fixed`, one short line each. Before the first release, only `### New`.
+  `### Fixed`, one short line each. A release moves it into the notes of the
+  GitHub release and empties it.
 
 ## Design invariants — do not violate
 

@@ -1,0 +1,89 @@
+name: New release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Part of the version to raise
+        required: true
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+
+concurrency:
+  group: new-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Raise the version, tag and release
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate the app's token
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
+        with:
+          client-id: ${{ secrets.W2W_CLIENT_ID }}
+          private-key: ${{ secrets.W2W_APP_PRIVATE_KEY }}
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          token: ${{ steps.app.outputs.token }}
+
+      - name: Raise the version
+        id: version
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          current=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+          IFS=. read -r major minor patch <<< "$current"
+          case "$BUMP" in
+            major) major=$((major + 1)); minor=0; patch=0 ;;
+            minor) minor=$((minor + 1)); patch=0 ;;
+            patch) patch=$((patch + 1)) ;;
+          esac
+          version="$major.$minor.$patch"
+          sed -i "0,/^version = \"$current\"/s//version = \"$version\"/" Cargo.toml
+          sed -i "/^name = \"cryoglot\"$/{n;s/^version = \"$current\"/version = \"$version\"/}" Cargo.lock
+          git diff --quiet Cargo.lock && { echo "::error::Cargo.lock holds no cryoglot $current"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "$current -> $version"
+
+      - name: Take the notes from the changelog
+        env:
+          NOTES: ${{ runner.temp }}/notes.md
+        run: |
+          if ! grep -q '[^[:space:]]' CHANGELOG.md; then
+            echo "::error::CHANGELOG.md is empty: nothing to release"
+            exit 1
+          fi
+          cp CHANGELOG.md "$NOTES"
+          : > CHANGELOG.md
+
+      - name: Commit and tag
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          SLUG: ${{ steps.app.outputs.app-slug }}
+          TAG: v${{ steps.version.outputs.version }}
+        run: |
+          id=$(gh api "/users/$SLUG%5Bbot%5D" --jq .id)
+          git config user.name "$SLUG[bot]"
+          git config user.email "$id+$SLUG[bot]@users.noreply.github.com"
+          git commit -am "Release $TAG"
+          git tag -a "$TAG" -m "cryoglot $TAG"
+          git push --atomic origin HEAD:main "$TAG"
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+          NOTES: ${{ runner.temp }}/notes.md
+          TAG: v${{ steps.version.outputs.version }}
+        run: gh release create "$TAG" --verify-tag --title "$TAG" --notes-file "$NOTES"
