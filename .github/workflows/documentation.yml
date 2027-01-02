@@ -10,7 +10,6 @@ on:
       - src/**
       - python/**
       - docs/pdoc/**
-      - docs/assets/**
       - docs/logo/**
       - scripts/docs.py
       - Cargo.toml
@@ -24,7 +23,6 @@ on:
       - src/**
       - python/**
       - docs/pdoc/**
-      - docs/assets/**
       - docs/logo/**
       - scripts/docs.py
       - Cargo.toml

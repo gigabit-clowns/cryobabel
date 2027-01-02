@@ -39,14 +39,12 @@ MODULES = (
 	"cryoglot.result",
 	"cryoglot.schema",
 )
-SOURCE = "https://github.com/gigabit-clowns/cryoglot/blob/main/"
 _REDIRECT = """<!doctype html>
 <meta charset="utf-8">
 <meta http-equiv="refresh" content="0; url=python/">
 <link rel="canonical" href="python/">
 <a href="python/">cryoglot</a>
 """
-_LOCAL_LINK = re.compile(r"\]\((?!https?://|#|docs/assets/)([^)]+)\)")
 _BADGES = re.compile(
 	r"^<!-- docs-badges:start -->$.*?^<!-- docs-badges:end -->$\n?",
 	re.DOTALL | re.MULTILINE,
@@ -56,16 +54,15 @@ _BADGES = re.compile(
 def readme() -> str:
 	"""Return the README as HTML, without its badges.
 
-	What `docs-badges` comments enclose is left out, and a link to a file
-	of the repository is made absolute.
+	What `docs-badges` comments enclose is left out.
 	"""
 	text = (ROOT / "README.md").read_text(encoding="utf-8")
 	text = _BADGES.sub("", text)
-	return to_html(_LOCAL_LINK.sub(rf"]({SOURCE}\1)", text))
+	return to_html(text)
 
 
 def build(site: Path) -> None:
-	"""Write the Python reference into `site`, with its images and logo."""
+	"""Write the Python reference into `site`, with its logo."""
 	output = site / "python"
 	pdoc.render.configure(
 		docformat="markdown",
@@ -80,9 +77,6 @@ def build(site: Path) -> None:
 		),
 	)
 	pdoc.pdoc(*MODULES, output_directory=output)
-	shutil.copytree(
-		ROOT / "docs" / "assets", output / "docs" / "assets", dirs_exist_ok=True
-	)
 	shutil.copytree(
 		ROOT / "docs" / "logo",
 		output / "logo",
