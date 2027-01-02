@@ -23,13 +23,13 @@ Highly performant reader and writer of CryoEM metadata formats (STAR, XMD, SQLit
 - **Lossless writes** — columns no convention covers are carried over; a conversion is a change of extension
 - **Extensible** — custom readers and conventions by subclassing Python ABCs; no Rust required
 
-STAR works through Relion's conventions. XMD reads and writes its image reference and angles; SQLite every table as the file declares it. More of XMD and Scipion's SQLite: see the [roadmap](docs/roadmap.md).
+STAR works through Relion's conventions. XMD reads and writes its image reference and angles; SQLite every table as the file declares it. More of XMD and Scipion's SQLite: see the [roadmap](https://github.com/gigabit-clowns/cryoglot/blob/main/docs/roadmap.md).
 
 ## Performance
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/performance-read-dark.svg">
-  <img alt="Reading 10 million Relion particles to pandas, best of three: cryoglot raw 10.66 s, canonical 18.86 s, starfile-rs 30.29 s, starfile 66.98 s" src="docs/assets/performance-read-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gigabit-clowns/cryoglot/main/docs/assets/performance-read-dark.svg">
+  <img alt="Reading 10 million Relion particles to pandas, best of three: cryoglot raw 10.66 s, canonical 18.86 s, starfile-rs 30.29 s, starfile 66.98 s" src="https://raw.githubusercontent.com/gigabit-clowns/cryoglot/main/docs/assets/performance-read-light.svg">
 </picture>
 
 The canonical read hands back numbers, as starfile and
@@ -38,8 +38,8 @@ faster: 48 s and 11 s less per read of ten million particles. The raw read
 keeps every value as text, so part of its lead is work it skips.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/performance-write-dark.svg">
-  <img alt="Writing 10 million Relion particles, best of three: cryoglot raw as read 4.72 s, starfile-rs as read 15.78 s, cryoglot canonical rereading the source 34.21 s, starfile-rs from pandas 186.50 s, starfile from pandas 256.11 s" src="docs/assets/performance-write-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gigabit-clowns/cryoglot/main/docs/assets/performance-write-dark.svg">
+  <img alt="Writing 10 million Relion particles, best of three: cryoglot raw as read 4.72 s, starfile-rs as read 15.78 s, cryoglot canonical rereading the source 34.21 s, starfile-rs from pandas 186.50 s, starfile from pandas 256.11 s" src="https://raw.githubusercontent.com/gigabit-clowns/cryoglot/main/docs/assets/performance-write-light.svg">
 </picture>
 
 Each write starts from what its library's read left in memory. Written as
@@ -48,13 +48,13 @@ canonical write is 5× faster than starfile-rs and 7× faster than starfile,
 and rereads the source so that every column reaches the destination.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/performance-read-memory-dark.svg">
-  <img alt="Peak memory reading 10 million Relion particles to pandas: cryoglot in chunks of 100k 0.17 GiB, raw 4.53 GiB, canonical 4.84 GiB, starfile-rs 8.47 GiB, starfile 18.48 GiB" src="docs/assets/performance-read-memory-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gigabit-clowns/cryoglot/main/docs/assets/performance-read-memory-dark.svg">
+  <img alt="Peak memory reading 10 million Relion particles to pandas: cryoglot in chunks of 100k 0.17 GiB, raw 4.53 GiB, canonical 4.84 GiB, starfile-rs 8.47 GiB, starfile 18.48 GiB" src="https://raw.githubusercontent.com/gigabit-clowns/cryoglot/main/docs/assets/performance-read-memory-light.svg">
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/performance-write-memory-dark.svg">
-  <img alt="Peak memory writing 10 million Relion particles: cryoglot canonical rereading the source 0.17 GiB, raw as read 2.97 GiB, starfile-rs as read 9.60 GiB, starfile-rs from pandas 11.33 GiB, starfile from pandas 18.61 GiB" src="docs/assets/performance-write-memory-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gigabit-clowns/cryoglot/main/docs/assets/performance-write-memory-dark.svg">
+  <img alt="Peak memory writing 10 million Relion particles: cryoglot canonical rereading the source 0.17 GiB, raw as read 2.97 GiB, starfile-rs as read 9.60 GiB, starfile-rs from pandas 11.33 GiB, starfile from pandas 18.61 GiB" src="https://raw.githubusercontent.com/gigabit-clowns/cryoglot/main/docs/assets/performance-write-memory-light.svg">
 </picture>
 
 A canonical read holds 3.8× less than starfile and 1.8× less than
@@ -89,7 +89,7 @@ df["coord_x"].dtype # float64
 ```
 
 A pose is one 3x4 transform per particle; `cryoglot.pose` gives it as
-matrices or as Relion's angles ([canonical.md](docs/canonical.md#the-pose)):
+matrices or as Relion's angles ([canonical.md](https://github.com/gigabit-clowns/cryoglot/blob/main/docs/canonical.md#the-pose)):
 
 ```python
 from cryoglot import pose
@@ -222,7 +222,7 @@ columns your lab adds.
 
 ## Contributing
 
-Start with [AGENTS.md](AGENTS.md).
+Start with [AGENTS.md](https://github.com/gigabit-clowns/cryoglot/blob/main/AGENTS.md).
 
 <!-- docs-badges:start -->
 ## SonarCloud status
